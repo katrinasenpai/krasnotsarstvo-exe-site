@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
+import { WinterInvitation } from './components/WinterInvitation';
 
 // Эффект дыма за курсором подгружается отдельно, чтобы не утяжелять основной бандл
 const SplashCursor = lazy(() => import('./components/SplashCursor'));
@@ -197,6 +198,7 @@ function App() {
         </Suspense>
       )}
       <Navbar navLinks={navLinks} />
+      <WinterInvitation />
 
       {/* HERO */}
       <section id="home" className="hero-shell relative overflow-hidden bg-midnight-ink ">

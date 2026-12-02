@@ -15,7 +15,7 @@ try {
     rollupOptions: { output: { entryFileNames: 'render.mjs', chunkFileNames: '[name]-[hash].mjs' } },
   } });
   const { pages, siteOrigin, renderPage, renderPageHead } = await import(pathToFileURL(join(ssr, 'render.mjs')));
-  const entries = ['App', 'IskinArPage', 'BookOraclePage'];
+  const entries = ['App', 'IskinArPage', 'BookOraclePage', 'NewYearPage'];
   for (const [index, page] of pages.entries()) {
     const styles = new Set();
     const visit = key => {
@@ -47,10 +47,11 @@ try {
     ['src/assets/backgrounds/hero-bg.webp','library','cover'],
     ['public/characters/iskin-projection-reading.webp','iskin','contain'],
     ['public/chronocards/tent.webp','tent','cover'],
+    ['public/winter/hall.webp','new-year','cover'],
   ]) {
     await sharp(src).resize(1200,630,{fit,background:'#102534'}).flatten({background:'#102534'}).jpeg({quality:84}).toFile('dist/social/' + filename + '.jpg');
   }
-  console.log('Prepared three indexable pages, legacy QR links, social previews and sitemap.');
+  console.log('Prepared indexable pages, legacy QR links, social previews and sitemap.');
 } finally {
   await rm(ssr, {recursive:true, force:true});
 }

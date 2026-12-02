@@ -3,7 +3,7 @@ import { OracleFog, type FogPhase } from './components/OracleFog';
 import { preloadOracle } from './utils/oracleRoute';
 import { bookOraclePath, iskinArPath, iskinProjectionPath } from './utils/iskinProjectionUrl';
 
-import { pageFor, pageTags, siteOrigin } from './data/sitePages';
+import { newYearPath, pageFor, pageTags, siteOrigin } from './data/sitePages';
 
 function StaticPageReady() {
   useLayoutEffect(() => { document.getElementById('static-page')?.remove(); }, []);
@@ -11,6 +11,7 @@ function StaticPageReady() {
 }
 
 const App = lazy(() => import('./App'));
+const NewYearPage = lazy(() => import('./components/NewYearPage'));
 const IskinArPage = lazy(() => import('./components/IskinArPage'));
 const BookOraclePage = lazy(preloadOracle);
 const normalize = (pathname: string) => pathname.replace(/^\/+|\/+$/g, '');
@@ -154,7 +155,8 @@ export default function SiteRouter() {
       <RouteBoundary key={pathname} onError={clearFog}>
         <Suspense fallback={null}>
           <StaticPageReady />
-          {ar ? <IskinArPage /> : isOracle(pathname) ? <OracleScene onReady={reveal} /> : <App />}
+          {normalized === normalize(newYearPath) ? <NewYearPage /> :
+            ar ? <IskinArPage /> : isOracle(pathname) ? <OracleScene onReady={reveal} /> : <App />}
         </Suspense>
       </RouteBoundary>
     </div>

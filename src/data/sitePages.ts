@@ -1,4 +1,5 @@
 export const siteOrigin = 'https://krasnotsarstvo.ru';
+export const newYearPath = '/new-year/';
 export const pages = [
   { path: '/', title: 'КрасноЦарство.exe | Фэнтезийная визуальная новелла о Петербурге',
     description: 'В библиотеке «Ржевская» открывается путь в параллельную реальность Красногвардейского района. Исследуйте карту двух миров и сыграйте в демо на VK Play.', image: '/social/library.jpg' },
@@ -6,6 +7,8 @@ export const pages = [
     description: 'Вызовите Искина через камеру телефона. Проводник КрасноЦарства листает виртуальную книгу, убирает её и поправляет монокль.', image: '/social/iskin.jpg' },
   { path: '/book-oracle/', title: 'Хронокарты и шатёр гадалки | КрасноЦарство.exe',
     description: 'Вытяните три хронокарты о прошлом, настоящем и будущем. В шатре КрасноЦарства гадалка подберёт книгу по одной из ваших карт.', image: '/social/tent.jpg' },
+  { path: newYearPath, title: 'Новый год в КрасноЦарстве | 26 декабря 2026',
+    description: '26 декабря в 13:00 в библиотеке «Ржевская» пройдёт презентация «КрасноЦарства.exe». В программе фотозона с Искином, письмо в будущее и мастер-класс по созданию новогодней игрушки.', image: '/social/new-year.jpg' },
 ];
 
 export function pageFor(pathname: string) {
