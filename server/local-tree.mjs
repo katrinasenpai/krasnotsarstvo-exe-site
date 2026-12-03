@@ -1,5 +1,7 @@
 import { randomBytes, createHash } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { startModeration } from './tree-admin.mjs';
+import { openTreeStore } from './tree-store.mjs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
@@ -8,38 +10,29 @@ const scenes = new Set(['hall','dragon','harbor','stakan','berega','most',
   'real-most','real-stakan','real-ohta','real-sloboda','real-okhtenka','real-rzevskaya']);
 const digest = value => createHash('sha256').update(value).digest('hex');
 
-// Local preview only. Keep the SQLite file outside Vite's static file tree.
-export async function localTree(server) {
-  const { DatabaseSync } = await import('node:sqlite');
-  const directory = process.env.WINTER_TREE_DATA || join(process.env.LOCALAPPDATA || homedir(), 'Krasnotsarstvo', 'preview');
-  mkdirSync(directory, {recursive:true});
-  const db = new DatabaseSync(join(directory, 'tree-2026.sqlite'));
-  db.exec(`PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;
-    CREATE TABLE IF NOT EXISTS balls (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT UNIQUE NOT NULL,
-      scene TEXT NOT NULL, memory TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1
-    )`);
-  const all = db.prepare('SELECT id,scene,memory,version FROM balls ORDER BY id');
-  const mine = db.prepare('SELECT id FROM balls WHERE owner=?');
-  const insert = db.prepare('INSERT INTO balls(owner,scene,memory) VALUES(?,?,?) ON CONFLICT(owner) DO NOTHING');
-  const update = db.prepare('UPDATE balls SET scene=?,memory=?,version=version+1 WHERE owner=? AND id=? AND version=?');
-  const remove = db.prepare('DELETE FROM balls WHERE owner=? AND id=? AND version=?');
-  server.httpServer?.once('close', () => db.close());
+export const opensAt = Date.parse(JSON.parse(readFileSync(new URL('../src/data/winterEvent.json', import.meta.url),'utf8')).opensAt);
 
-  server.middlewares.use(async (req, res, next) => {
+export function publicTree(store, { allowedOrigins, secure = false, now = Date.now }) {
+  return async (req, res, next) => {
     if (req.url.split('?')[0] !== endpoint) return next();
     const fail = status => { res.writeHead(status); res.end(); };
     const {host,origin,cookie} = req.headers;
+    const expected = (secure ? 'https://' : 'http://') + host;
     if (!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
-        || !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)
-        || (origin && origin !== 'http://' + host)
+        || !allowedOrigins(expected)
+        || (origin && origin !== expected)
         || req.headers['x-winter-tree'] !== '1') return fail(403);
     res.setHeader('Cache-Control','private, no-store');
+    if (now() < opensAt) {
+      res.setHeader('Content-Type','application/json; charset=utf-8');
+      res.statusCode = req.method === 'GET' ? 200 : 423;
+      return res.end(JSON.stringify({closed:true,opensAt}));
+    }
     let token = cookie?.match(/(?:^|;\s*)winter_owner=([a-f0-9]{64})(?:;|$)/)?.[1];
     if (!token) {
       if (req.method !== 'GET') return fail(401);
       token = randomBytes(32).toString('hex');
-      res.setHeader('Set-Cookie', 'winter_owner=' + token + '; Path=' + endpoint + '; HttpOnly; SameSite=Strict; Max-Age=7776000');
+      res.setHeader('Set-Cookie', 'winter_owner=' + token + '; Path=' + endpoint + '; HttpOnly; SameSite=Strict; Max-Age=7776000' + (secure ? '; Secure' : ''));
     }
     const owner = digest(token);
     try {
@@ -58,12 +51,12 @@ export async function localTree(server) {
         if (req.method !== 'POST' && (!Number.isSafeInteger(id) || !Number.isSafeInteger(version))) return fail(400);
         if (req.method !== 'DELETE' && (!scenes.has(scene) || typeof memory !== 'string' ||
             !memory.trim() || memory.length > 140 || memory.includes('\0'))) return fail(400);
-        const result = req.method === 'DELETE' ? remove.run(owner,id,version)
-          : req.method === 'POST' ? insert.run(owner,scene,memory.trim())
-          : update.run(scene,memory.trim(),owner,id,version);
+        const result = req.method === 'DELETE' ? store.remove.run(owner,id,version)
+          : req.method === 'POST' ? store.insert.run(owner,scene,memory.trim())
+          : store.update.run(scene,memory.trim(),owner,id,version);
         if (!result.changes) return fail(409);
       }
-      const json = JSON.stringify({balls:all.all(), own:mine.get(owner)?.id ?? null});
+      const json = JSON.stringify({balls:store.published.all(), own:store.own.get(owner) ?? null});
       const tag = '"' + digest(json) + '"';
       res.setHeader('ETag', tag);
       if (req.method === 'GET' && req.headers['if-none-match'] === tag) return fail(304);
@@ -72,5 +65,30 @@ export async function localTree(server) {
     } catch {
       fail(500);
     }
+  };
+}
+
+export async function startTree({directory,adminPort,allowedOrigins,secure=false,now}) {
+  const store = await openTreeStore(directory);
+  let admin;
+  try {
+    admin = await startModeration(store,adminPort,new URL('./tree-review.html',import.meta.url));
+  } catch (error) {
+    store.close();
+    throw error;
+  }
+  return {
+    handle:publicTree(store,{allowedOrigins,secure,now}),
+    close:() => { admin.close(); store.close(); },
+  };
+}
+
+export async function localTree(server) {
+  const tree = await startTree({
+    directory: process.env.WINTER_TREE_DATA || join(process.env.LOCALAPPDATA || homedir(),'Krasnotsarstvo','preview'),
+    adminPort: Number(process.env.WINTER_TREE_ADMIN_PORT || 5186),
+    allowedOrigins: origin => /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(origin),
   });
+  server.middlewares.use(tree.handle);
+  server.httpServer?.once('close',tree.close);
 }

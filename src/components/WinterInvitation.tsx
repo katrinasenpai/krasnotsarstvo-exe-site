@@ -44,7 +44,7 @@ export function WinterInvitation() {
         title={snow ? 'Выключить снег' : 'Включить снег'} onClick={toggle}>
         <Snowflake size={20} aria-hidden="true" />
       </button>
-      <a className="winter-invite" href={newYearPath} aria-label="Новый год в КрасноЦарстве, 26 декабря. Программа встречи">
+      <a className="winter-invite" href={newYearPath} aria-label="Новый год в КрасноЦарстве, 26 декабря. Перейти к анонсу">
         <img src="/winter/iskin-small.webp" alt="Искин в новогодней шапке" draggable="false" />
         <span className="winter-invite__short">26.12</span>
         <span className="winter-invite__caption">Новый год <ArrowUpRight size={16} aria-hidden="true" /></span>

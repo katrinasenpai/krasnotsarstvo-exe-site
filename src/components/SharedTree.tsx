@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Shuffle } from 'lucide-react';
 import { branches, collectionFor, OrnamentFields, type Ornament } from './OrnamentFields';
+import SharedPostcard from './SharedPostcard';
 import { ballWidthPercent } from '../utils/winterPostcard';
 
 type Ball = Ornament & { id: number; version: number };
-type Snapshot = { balls: Ball[]; own: number | null };
+type OwnBall = Ball & {status:'pending'|'approved'|'rejected'};
+type Snapshot = { balls: Ball[]; own: OwnBall | null; closed?: boolean };
 type Draft = { original?: Ball; entry: Ornament };
 const size = branches.length;
 
-export default function SharedTree({active}: {active: boolean}) {
+export default function SharedTree() {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [selected, select] = useState<number>();
   const [editing, setEditing] = useState(false);
@@ -47,13 +49,14 @@ export default function SharedTree({active}: {active: boolean}) {
         setError('Чтобы сохранить свой шар, разрешите cookie для сайта и обновите ёлку.');
         return;
       }
+      if (response.status === 423) { setSnapshot({closed:true,balls:[],own:null}); setEditing(false); return; }
       if (!response.ok) throw new Error();
       const next: Snapshot = await response.json();
       if (ticket !== requestId.current) return;
       tag.current = response.headers.get('ETag') ?? '';
       setSnapshot(next);
       if (writing) {
-        select(next.own ?? undefined);
+        select(next.own?.id);
         setEditing(false);
         setDraft(undefined);
         scroll(tree.current);
@@ -67,7 +70,7 @@ export default function SharedTree({active}: {active: boolean}) {
   }, []);
 
   useEffect(() => {
-    if (!active || busy || error) return;
+    if (busy || error) return;
     const refresh = () => { if (!document.hidden) void request(); };
     refresh();
     const timer = setInterval(refresh, 20000);
@@ -76,7 +79,7 @@ export default function SharedTree({active}: {active: boolean}) {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [active,busy,error,request]);
+  }, [busy,error,request]);
 
   useEffect(() => {
     if (!firstLoad.current || (!snapshot && !error)) return;
@@ -85,12 +88,12 @@ export default function SharedTree({active}: {active: boolean}) {
     if (location.hash === '#books') document.getElementById('books')?.scrollIntoView();
   }, [snapshot,error]);
 
-  if (!active) return null;
   const alert = error && <div className="tree-intro" role="alert">{error}{' '}
     <button className="tree-link" onClick={() => setError('')}>Обновить ёлку</button></div>;
   if (!snapshot) return alert || <p className="tree-intro" role="status">Зажигаем огни на общей ёлке…</p>;
-  const {balls, own} = snapshot;
-  const mine = balls.find(b => b.id === own);
+  if (snapshot.closed) return <p className="tree-intro">Ёлка зажжётся 14 декабря в 00:00 по Москве.</p>;
+  const {balls, own:mine} = snapshot;
+  const own = mine?.id;
   const index = Math.max(0, balls.findIndex(b => b.id === (selected ?? own)));
   const ball = balls[index];
   const start = Math.floor(index / size) * size;
@@ -101,7 +104,7 @@ export default function SharedTree({active}: {active: boolean}) {
   };
   const compose = () => {
     if (!draft || draft.original?.id !== mine?.id || draft.original?.version !== mine?.version) {
-      setDraft({original:mine, entry:mine ?? {scene:'hall',memory:''}});
+      setDraft({original:mine ?? undefined, entry:mine ? {scene:mine.scene,memory:mine.memory} : {scene:'hall',memory:''}});
     }
     setEditing(true);
     scroll(panel.current);
@@ -118,7 +121,7 @@ export default function SharedTree({active}: {active: boolean}) {
           onClick={() => show(start+i,true)}>
           <img src={'/winter/ball-'+b.scene+'-small.webp'} alt="" />
         </button>)}
-        {!ball && <button className="tree-branch" style={{left:'50%',top:'40%'}} onClick={compose}
+        {!ball && !mine && <button className="tree-branch" style={{left:'50%',top:'40%'}} onClick={compose}
           aria-label="Добавить первый шар"><Plus aria-hidden="true" /></button>}
       </div>
       <p className="tree-count">Шаров на общей ёлке · {balls.length}</p>
@@ -134,36 +137,42 @@ export default function SharedTree({active}: {active: boolean}) {
         {balls.length > 1 && <button className="tree-link" disabled={busy}
           onClick={() => show(index+1+Math.floor(Math.random()*(balls.length-1)),true)}>
           <Shuffle size={16} aria-hidden="true" /> Случайный шар</button>}
-        {mine && <button className="tree-link" disabled={busy} onClick={() => show(balls.indexOf(mine),true)}>Мой шар</button>}
+        {mine?.status === 'approved' && <button className="tree-link" disabled={busy} onClick={() => show(balls.findIndex(b => b.id === mine.id),true)}>Мой шар</button>}
       </div>
       {!mine && !editing && <button className="tree-action tree-add" onClick={compose}>Повесить свой шар</button>}
+      {ball && <SharedPostcard scenes={balls.slice(start,start+size).map(b => b.scene).join(',')} />}
     </div>
     <div className="tree-panel" ref={panel}>
       {alert}
       {editing && draft ? <fieldset disabled={busy} className="tree-editor">
-        <OrnamentFields shared entry={draft.entry} change={entry => setDraft({...draft,entry})}
+        <OrnamentFields entry={draft.entry} change={entry => setDraft({...draft,entry})}
           groupScene={group => group.scenes[0].id} />
         <button className="tree-action" disabled={busy || !!error || !draft.entry.memory.trim()}
           onClick={() => void request(draft.original ? 'PUT' : 'POST',{...draft.original,...draft.entry})}>
-          {busy ? 'Сохраняем…' : draft.original ? 'Обновить на общей ёлке' : 'Повесить на общую ёлку'}
+          {busy ? 'Отправляем…' : 'Отправить на проверку'}
         </button>
         <button className="tree-link" onClick={() => {setEditing(false); setDraft(undefined); scroll(tree.current)}}>Отмена</button>
       </fieldset> : <>
+        {mine && mine.status !== 'approved' && <article className="tree-own">
+          <strong>{mine.status === 'pending' ? 'Ваш шар на проверке' : 'Ваш шар отклонён'}</strong>
+          <p>{mine.memory}</p>
+          <small>{mine.status === 'pending' ? 'Он появится на ветке после одобрения.' : 'Вы можете исправить текст и отправить его ещё раз.'}</small>
+        </article>}
         {ball ? <article className="tree-story" aria-live="polite">
           <img src={'/winter/ball-'+ball.scene+'-small.webp'} alt="" />
           <small>{ball.id === own ? 'Ваш шар' : 'Шар'} №{ball.id} · {scene?.name}</small>
           <p>{ball.memory}</p>
-        </article> : <div className="tree-story">
+        </article> : !mine && <div className="tree-story">
           <img src="/winter/ball-hall-small.webp" alt="" />
-          <p>Какое мгновение этого года хочется сберечь от Заклятия Забвения?</p>
-          <small>На общей ёлке пока нет шаров. Повесьте первый!</small>
+          <p>Что вы пожелаете гостям КрасноЦарства? Какое мгновение этого года хотите запомнить?</p>
+          <small>Выберите шар и отправьте свой текст на проверку.</small>
         </div>}
         {balls.length > 1 && <div className="tree-pager">
           <button aria-label="Предыдущее воспоминание" disabled={busy} onClick={() => show(index-1)}><ChevronLeft /></button>
           <span>{index+1} из {balls.length}</span>
           <button aria-label="Следующее воспоминание" disabled={busy} onClick={() => show(index+1)}><ChevronRight /></button>
         </div>}
-        {mine && ball === mine && <div className="tree-tools">
+        {mine && (mine.status !== 'approved' || ball?.id === mine.id) && <div className="tree-tools">
           <button className="tree-link" onClick={compose} disabled={busy}>Изменить шар</button>
           <button className="tree-link" disabled={busy} onClick={() => {
             if (window.confirm('Снять ваш шар и удалить воспоминание с общей ёлки?')) void request('DELETE',mine);

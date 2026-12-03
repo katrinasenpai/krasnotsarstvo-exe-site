@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка шаров · КрасноЦарство</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1728;color:#f8ebcd;font:17px/1.5 system-ui}main{width:min(94%,750px);margin:3rem auto}
+h1{font:2.3rem Georgia,serif;color:#ffdc98}article{padding:1.2rem;border:1px solid #796548;border-radius:12px;background:#15273c;margin:.8rem 0}
+article p{font:1.18rem/1.5 Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap}button{padding:.65rem 1rem;border:1px solid #ac956d;border-radius:6px;background:#1b3049;color:#ffdeac;font:inherit;cursor:pointer;margin:.2rem}
+button:first-of-type{background:#f2d294;color:#2d2319}small{color:#debf86}button:disabled{opacity:.6}button:focus-visible{outline:3px solid white}
+</style>
+<main><h1>Проверка шаров</h1><p>Одобренный текст появится на общей ёлке. После отклонения автор сможет прислать новую редакцию.</p>
+<button type="button" id="refresh">Обновить очередь</button><p id="message" role="status"></p><section id="queue" aria-label="Заявки"></section></main>
+<script>
+const message=document.getElementById('message'), queue=document.getElementById('queue');
+let busy=false;
+async function load(decision) {
+  if(busy)return;
+  busy=true;
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try {
+    const response=await fetch('/queue',{method:decision?'POST':'GET',headers:{'X-Tree-Review':'1','Content-Type':'application/json'},body:JSON.stringify(decision)});
+    if(!response.ok)throw new Error(response.status===409?'Текст уже изменился. Обновите очередь, чтобы прочитать новую редакцию.':'Не удалось получить очередь. Попробуйте обновить её.');
+    const rows=await response.json();
+    queue.replaceChildren();
+    for(const {id,version,memory} of rows) {
+      const card=document.createElement('article'), number=document.createElement('small'), text=document.createElement('p');
+      number.textContent='Шар №'+id;
+      text.textContent=memory;
+      card.append(number,text);
+      for(const [label,status] of [['Одобрить','approved'],['Отклонить','rejected']]){
+        const button=document.createElement('button');
+        button.textContent=label;
+        button.onclick=()=>load({id,version,status});
+        card.append(button);
+      }
+      queue.append(card);
+    }
+    message.textContent=(decision?(decision.status==='approved'?'Шар одобрен. ':'Шар отклонён. '):'')+
+      (rows.length?'На проверке · '+rows.length:'Очередь пуста.');
+  } catch(e){message.textContent=e.message}
+  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+document.getElementById('refresh').onclick=()=>load();
+load();
+</script></html>

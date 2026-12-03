@@ -6,6 +6,23 @@
   display: flex; align-items: center; position: relative; isolation: isolate;
   min-height: clamp(525px, 41vw, 840px);
 }
+.new-year__closing { text-align:center; padding:0 1rem clamp(2rem,5vw,4.4rem);
+  background:radial-gradient(ellipse at 50% 38%,#193244 0,transparent 64%); }
+.winter-letter { position:relative; width:min(100%,49rem); margin:auto; isolation:isolate;
+  color:#402e21; padding:clamp(2.2rem,4vw,3.7rem) clamp(1.5rem,5vw,4.6rem) 2rem;
+  background:linear-gradient(130deg,#ead3a8,#fff1d2 41%,#f3e2bc 78%,#e3c99e);
+  outline:1px solid #ad8c60; outline-offset:-9px;
+  box-shadow:0 3px #c6ac86,0 5px #ebd6b5,0 16px 28px #06102180; }
+.new-year .winter-letter h2 { display:block; color:#553528; font-size:clamp(1.6rem,3.2vw,2.8rem); line-height:1.15; text-wrap:balance; }
+.winter-letter h2::before,.winter-letter h2::after { display:none; }
+.winter-letter p { max-width:42ch; margin:1.25rem auto; font:clamp(1.06rem,1.55vw,1.3rem)/1.55 Georgia,serif; text-wrap:pretty; }
+.winter-signature { display:flex; align-items:center; gap:.7rem; justify-content:center; color:#543526; font:italic 1.25rem Georgia,serif; }
+.winter-seal { display:grid; place-items:center; width:2.55rem; aspect-ratio:1;
+  font:1.5rem Kereru,serif; color:#edaf87; background:radial-gradient(ellipse at 36% 30%,#a34a41,#752d33 65%,#55222b);
+  border:3px solid #893c3d; border-radius:48% 52% 43% 49%; outline:1px solid #773438; outline-offset:-6px;
+  box-shadow:1px 2px 2px #754b365c; text-shadow:0 1px #52282a; transform:rotate(-9deg); }
+.winter-home { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; margin-top:1.25rem; color:#ebd0a3; }
+.winter-home:hover,.winter-home:focus-visible { text-decoration:underline; text-underline-offset:.2em; }
 .new-year__scene, .new-year__hall::before {
   position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3;
   object-fit: cover; object-position: center 32%;
