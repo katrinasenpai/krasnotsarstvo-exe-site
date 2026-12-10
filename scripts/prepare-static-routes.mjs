@@ -47,7 +47,7 @@ try {
     ['src/assets/backgrounds/hero-bg.webp','library','cover'],
     ['public/characters/iskin-projection-reading.webp','iskin','contain'],
     ['public/chronocards/tent.webp','tent','cover'],
-    ['public/winter/hall.webp','new-year','cover'],
+    ['public/winter/festival-hall.webp','new-year','cover'],
   ]) {
     await sharp(src).resize(1200,630,{fit,background:'#102534'}).flatten({background:'#102534'}).jpeg({quality:84}).toFile('dist/social/' + filename + '.jpg');
   }

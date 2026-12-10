@@ -71,4 +71,19 @@ const page = await loadModule('src/components/BookOraclePage.tsx', { '../data/ch
 const html = renderToStaticMarkup(React.createElement(page.default));
 assert.equal((html.match(/aria-label="Выбрать закрытую карту /g) || []).length, 22);
 assert(html.includes('Шатёр гадалки') && html.includes('seer-welcome.webp'));
+const shelf = await loadModule('src/data/winterBooks.ts');
+const fortunes = Array.from(shelf.winterBooks, book => book.fortune);
+assert.equal(fortunes.length, chronocards.length);
+assert.deepEqual(fortunes.map(f => f.card).sort(), chronocards.map(card => card.id).sort());
+for (const key of ['prediction', 'advice']) {
+  assert(fortunes.every(f => f[key].trim().length > 0));
+  assert.equal(new Set(fortunes.map(f => f[key])).size, chronocards.length);
+}
+const winter = await loadModule('src/components/WinterOracle.tsx', {
+  '../data/chronocards': model, '../data/winterBooks': shelf,
+});
+const tent = renderToStaticMarkup(React.createElement(winter.default, { onBookSelect() {} }));
+assert.equal((tent.match(/aria-label="Вытянуть хронокарту /g) || []).length, chronocards.length);
+assert(tent.includes('2027') && !tent.includes('След прошлого'));
+console.log('Новогодний шатёр: для каждой из 22 карт есть предсказание, напутствие и книга.');
 console.log(JSON.stringify({ cards: 22, orderedDraws: paths, bookChoicesChecked: paths * 3, preservedDrawsAfterShuffle: 100, initialPageRenders: true }, null, 2));

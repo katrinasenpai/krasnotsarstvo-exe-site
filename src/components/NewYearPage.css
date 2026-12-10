@@ -44,6 +44,32 @@
   mask-image: linear-gradient(black 80%, transparent);
 }
 .new-year__invitation { padding: 7rem 0 4rem 7%; }
+.festival-kind { margin:0 0 .8rem; color:#ffe2ae; text-transform:uppercase; letter-spacing:.15em; font-size:clamp(.82rem,1.1vw,1.05rem); }
+.festival-invite { width:min(88%,1190px); margin:clamp(2rem,5vw,4.5rem) auto clamp(4.5rem,8vw,8rem);
+  display:grid; grid-template-columns:minmax(0,1.6fr) minmax(250px,.84fr); align-items:center; gap:clamp(2rem,6vw,6rem); }
+.new-year .festival-invite h2 { display:block; color:#ffe4b3; font-size:clamp(1.9rem,3.35vw,3.45rem);
+  line-height:1.08; text-wrap:balance; margin:0 0 1.3rem; }
+.festival-invite h2::before,.festival-invite h2::after { display:none; }
+.festival-invite__story > p,.festival-quest p { font-size:clamp(1.05rem,1.25vw,1.28rem); line-height:1.52; color:#e4e8eb; }
+.festival-invite__story > p + p { margin-top:.9rem; }
+.festival-invite__story .festival-invite__update { border-left:2px solid #cda46b; padding:.15rem 0 .15rem 1rem;
+  margin-top:1.4rem; color:#f6d69f; }
+.festival-quest { overflow:hidden; border:1px solid #ac8a535c; border-radius:4px 4px 12px 12px;
+  background:linear-gradient(155deg,#233044,#142337); }
+.festival-quest img { display:block; width:100%; height:auto; }
+.festival-quest > div { padding:1.35rem clamp(1.1rem,2vw,2rem) 1.65rem; }
+.festival-quest .festival-quest__date { color:#e6c184; font-size:.94rem; letter-spacing:.075em; }
+.new-year .festival-quest h3 { color:#ffe4b3; margin:.4rem 0 .6rem; font-size:clamp(1.65rem,2vw,2.2rem); }
+@media(max-width:760px) {
+  .festival-invite { grid-template-columns:minmax(0,1fr); width:min(88%,545px); gap:1.6rem; }
+  .festival-quest { display:grid; grid-template-columns: minmax(90px,.65fr) minmax(0,1.35fr); }
+  .festival-quest img { height:100%; object-fit:cover; object-position:72% center; }
+  .festival-quest > div { padding:1.1rem; }
+}
+@media(max-width:440px) {
+  .festival-quest { display:block; }
+  .festival-quest img { height:auto; max-height:165px; object-fit:cover; object-position:50% 73%; }
+}
 .new-year h1, .new-year h2, .new-year h3 { font-family: Kereru, serif; font-weight: 400; }
 .new-year h1 { font-size: clamp(4.7rem, 7.7vw, 10rem); line-height: 1.03; text-shadow: 0 4px 18px #030819; }
 .new-year h1 span { display: block; font-size: .65em; color: var(--gold); }
