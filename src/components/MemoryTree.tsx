@@ -5,6 +5,9 @@ import './MemoryTree.css';
 
 const SharedTree = lazy(() => import('./SharedTree'));
 const opening = Date.parse(event.opensAt);
+const openingDay = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'Europe/Moscow', day: 'numeric', month: 'long',
+}).format(opening);
 
 export default function MemoryTree() {
   const [now,setNow] = useState<number>();
@@ -27,12 +30,12 @@ export default function MemoryTree() {
   ];
   return <section className="memory-tree ym-hide-content" id="tree" aria-labelledby="tree-title">
     <h2 id="tree-title">Общая ёлка КрасноЦарства</h2>
-    {open ? <Suspense fallback={<p className="tree-intro">Зажигаем огни…</p>}><SharedTree /></Suspense>
+    {open ? <Suspense fallback={<p className="tree-intro">Зажигаем огни…</p>}><SharedTree openingDay={openingDay} /></Suspense>
       : <div className="tree-eve">
         <div className="tree-eve-text">
           <h3>Зажжём ёлку вместе</h3>
           <p>Когда на ветках зажгутся огни, выберите шар и оставьте на нём новогоднее пожелание или тёплое воспоминание. После проверки его смогут прочитать все гости.</p>
-          <p className="tree-opening">Открытие 14 декабря в 00:00 по Москве</p>
+          <p className="tree-opening">Ёлка зажжётся <time dateTime={event.opensAt}>{openingDay} в 00:00</time> по Москве.</p>
           <div className="tree-clock" role="timer" aria-label="До открытия ёлки" aria-live="off">
             {units.map(([value,label]) => <span key={label}><b>{now === undefined ? '··' : String(value).padStart(2,'0')}</b><small>{label}</small></span>)}
           </div>

@@ -1,0 +1,63 @@
+.festival-duck {
+  margin: 0 var(--gutter) clamp(3.5rem,7vw,8rem); display: grid;
+  grid-template-columns: minmax(0,.95fr) minmax(0,1.15fr); overflow: hidden;
+  border: 1px solid #aa895775; border-radius: .65rem;
+  background: linear-gradient(120deg,#203646,#102035 65%);
+}
+.festival-duck__copy { align-self: center; padding: clamp(1.4rem,3.4vw,4.5rem); }
+.new-year .festival-duck h2 { display: block; color: #ffe0a3; line-height: 1.08; font-size: clamp(2.2rem,4vw,4.7rem); }
+.festival-duck__copy > p:not(.festival-kind) { max-width: 47ch; margin-top: .8rem; color: #e4edf3; font-size: clamp(1.06rem,1.2vw,1.45rem); line-height: 1.5; }
+.festival-duck__play { margin-top: 1.4rem; border-top: 1px solid #ddbb794f; padding-top: .9rem; }
+.festival-duck__play p { max-width: 44ch; font: italic clamp(1rem,1.15vw,1.32rem)/1.45 Georgia,serif; color: #ffe3ab; }
+.festival-duck__play button { display: inline-flex; gap: .45rem; align-items: center; min-height: 44px; color: #f5ddb8; text-decoration: underline; text-underline-offset: .2em; }
+.duck-shelf {
+  position: relative; isolation: isolate; container-type: inline-size;
+  display: flex; justify-content: center; align-items: flex-end; gap: 5%;
+  min-height: clamp(265px,24vw,560px); padding: 6rem 6% clamp(32px,3vw,60px);
+  background: linear-gradient(0deg,#1b191deb,#18243791 72%), url('/winter/hall-small.webp') center 54% / cover;
+}
+.duck-shelf::after {
+  content: ''; position: absolute; inset: auto 0 0; height: clamp(32px,3vw,60px);
+  background: linear-gradient(#b48658,#68402d 16%,#4e322a 25%,#332528 50%,#1e1d27);
+  box-shadow: inset 0 1px #f4cb88, 0 6px 18px #0b1018;
+}
+.duck-book {
+  --cloth: #17616c; position: relative; width: 24%; max-width: 13rem; aspect-ratio: .76;
+  color: #fbe0a4; text-align: center; isolation: isolate; touch-action: manipulation;
+}
+.duck-book:nth-child(2) { --cloth: #843f43; aspect-ratio: .69; }
+.duck-book:nth-child(3) { --cloth: #35527a; aspect-ratio: .83; }
+.duck-book__cover {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8%; flex-direction: column;
+  padding-left: 7%; background: linear-gradient(90deg,#16182277,transparent 6%,#f7dcaa33 10%,#08131c55 14%,transparent 18%,#fbf0c80b 80%,#19203266),var(--cloth);
+  border-radius: 8% 4% 3% 5%; border-block: 2px solid #bf965e; box-shadow: 3px -2px #bda786, 5px -4px var(--cloth), 5px 6px 15px #080e17aa;
+  font: clamp(.83rem,2.7cqi,1.55rem)/1.13 Kereru,serif; transform-origin: bottom;
+}
+.duck-book__cover > span { max-width: 82%; text-wrap: balance; }
+.duck-book__cover::before { content: ''; position: absolute; inset: 7% 9% 7% 19%; border: 3px double #ddbb7785; border-radius: 2px; }
+.duck-book__cover svg { width: 28%; height: auto; stroke-width: 1.25; }
+.duck-book--checked .duck-book__cover { transform: rotate(4deg) translateY(3%); filter: brightness(.85); }
+.duck-sprite {
+  position: absolute; left: 16%; bottom: 68%; width: 65%; aspect-ratio: 108/107;
+  background: url('/winter/festival-duck.webp') 61.24% 83.06% / 413% 216% no-repeat;
+  clip-path: polygon(0% 53%,2% 46%,6% 44%,16% 47%,29% 45%,40% 44%,37% 37%,36% 27%,38% 17%,43% 10%,51% 5%,60% 3%,71% 4%,79% 8%,85% 15%,88% 24%,91% 27%,98% 25%,99% 30%,94% 37%,86% 42%,77% 43%,76% 47%,83% 55%,88% 66%,89% 77%,86% 86%,79% 92%,67% 96%,45% 98%,28% 97%,16% 93%,9% 87%,5% 78%,2% 66%);
+  transform: rotate(-7deg); transform-origin: center 85%; pointer-events: none;
+}
+.duck-sprite--hint { bottom: 81%; }
+.duck-sprite--found { bottom: 101%; transform: rotate(3deg); }
+@media (hover:hover) {
+  .duck-book:not([aria-disabled=true]):hover .duck-book__cover { transform: rotate(-3deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .duck-book__cover { transition: transform .28s ease, filter .28s ease; }
+  .duck-sprite--hint { animation: duck-peek .8s ease-in-out 2; }
+  .duck-sprite--found { animation: duck-hop .65s ease-out; }
+  @keyframes duck-peek { 50% { transform: translateY(-8%) rotate(8deg); } }
+  @keyframes duck-hop { 0% { bottom: 68%; } 65% { bottom: 113%; transform: rotate(12deg); } }
+}
+@media (max-width: 760px) {
+  .festival-duck { grid-template-columns: minmax(0,1fr); }
+  .duck-shelf { min-height: 0; padding: 20% 3% 32px; gap: 3%; }
+  .duck-book { width: 29%; max-width: 9rem; }
+  .festival-duck__copy { padding: 1.35rem; }
+}

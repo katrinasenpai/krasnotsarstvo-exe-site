@@ -10,7 +10,7 @@ type Snapshot = { balls: Ball[]; own: OwnBall | null; closed?: boolean };
 type Draft = { original?: Ball; entry: Ornament };
 const size = branches.length;
 
-export default function SharedTree() {
+export default function SharedTree({ openingDay }: { openingDay: string }) {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [selected, select] = useState<number>();
   const [editing, setEditing] = useState(false);
@@ -91,7 +91,7 @@ export default function SharedTree() {
   const alert = error && <div className="tree-intro" role="alert">{error}{' '}
     <button className="tree-link" onClick={() => setError('')}>Обновить ёлку</button></div>;
   if (!snapshot) return alert || <p className="tree-intro" role="status">Зажигаем огни на общей ёлке…</p>;
-  if (snapshot.closed) return <p className="tree-intro">Ёлка зажжётся 14 декабря в 00:00 по Москве.</p>;
+  if (snapshot.closed) return <p className="tree-intro">Ёлка зажжётся {openingDay} в 00:00 по Москве.</p>;
   const {balls, own:mine} = snapshot;
   const own = mine?.id;
   const index = Math.max(0, balls.findIndex(b => b.id === (selected ?? own)));
