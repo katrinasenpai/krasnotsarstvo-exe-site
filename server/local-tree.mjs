@@ -59,7 +59,11 @@ export function publicTree(store, { allowedOrigins, secure = false, now = Date.n
       const json = JSON.stringify({balls:store.published.all(), own:store.own.get(owner) ?? null});
       const tag = '"' + digest(json) + '"';
       res.setHeader('ETag', tag);
-      if (req.method === 'GET' && req.headers['if-none-match'] === tag) return fail(304);
+      // Compressed responses may come back with a weak validator from Nginx.
+      if (req.method === 'GET' && req.headers['if-none-match']?.split(',').some(value => {
+        const candidate = value.trim();
+        return candidate === '*' || candidate === tag || candidate === 'W/' + tag;
+      })) return fail(304);
       res.setHeader('Content-Type','application/json; charset=utf-8');
       res.end(json);
     } catch {

@@ -1,0 +1,29 @@
+[Unit]
+Description=KrasnoTsarstvo community tree and local moderation
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=krasnotsarstvo-tree
+WorkingDirectory=/opt/krasnotsarstvo-tree
+StateDirectory=krasnotsarstvo-tree
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/krasnotsarstvo-tree/node server/serve-tree.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressAllow=localhost
+IPAddressDeny=any
+
+[Install]
+WantedBy=multi-user.target

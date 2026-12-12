@@ -1,0 +1,19 @@
+[Unit]
+Description=Snapshot the community tree database
+After=krasnotsarstvo-tree.service
+ConditionPathExists=/var/lib/krasnotsarstvo-tree/tree-2026.sqlite
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+User=krasnotsarstvo-tree
+StateDirectory=krasnotsarstvo-tree krasnotsarstvo-tree-backups
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -I /opt/krasnotsarstvo-tree/backup.py
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateDevices=yes
+PrivateTmp=yes

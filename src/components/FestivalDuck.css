@@ -61,3 +61,5 @@
   .duck-book { width: 29%; max-width: 9rem; }
   .festival-duck__copy { padding: 1.35rem; }
 }
+
+.festival-duck[data-near=false] .duck-shelf, .festival-duck[data-near=false] .duck-sprite { background-image: none; }

@@ -352,3 +352,7 @@
 .iskin-ar-page__loading { min-height: 300px; display: grid; place-items: center; padding: 2rem; color: #c4d4da; }
 .iskin-ar-page__lead, .iskin-ar-page__security, .iskin-ar-page__fallback { font-size: 1rem; }
 .iskin-ar-page__viewer [slot=poster] { mix-blend-mode: normal; filter: none; width: 100%; }
+.iskin-ar-page__camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.iskin-ar-page__camera-pending { position: absolute; inset: auto 0 0; padding: .5rem; background: #051327e6; }
+.iskin-ar-page__scene-viewer-button:disabled { opacity: .7; cursor: wait; }
+.iskin-ar-page__native-link { display: inline-block; padding: .7rem 0; color: var(--ar-cyan); text-decoration: underline; }

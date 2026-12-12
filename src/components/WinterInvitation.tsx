@@ -22,7 +22,7 @@ export function WinterInvitation() {
   });
 
   useEffect(() => {
-    if (!marker.current) return;
+    if (!marker.current || !('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(([entry]) => setCompact(!entry.isIntersecting));
     observer.observe(marker.current);
     return () => observer.disconnect();
@@ -45,7 +45,7 @@ export function WinterInvitation() {
         <Snowflake size={20} aria-hidden="true" />
       </button>
       <a className="winter-invite" href={newYearPath} aria-label="Новый год в КрасноЦарстве, 26 декабря. Перейти к анонсу">
-        <img src="/winter/iskin-small.webp" alt="Искин в новогодней шапке" draggable="false" />
+        <img {...{fetchpriority:'low'}} src="/winter/iskin-small.webp" alt="Искин в новогодней шапке" draggable="false" />
         <span className="winter-invite__short">26.12</span>
         <span className="winter-invite__caption">Новый год <ArrowUpRight size={16} aria-hidden="true" /></span>
       </a>

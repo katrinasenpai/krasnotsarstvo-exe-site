@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { listenMediaChange } from '../utils/mediaQuery';
 import { duration, leafAt, leafColumns, poseMix, poses } from '../data/projection-motion.mjs';
 import './IskinProjection.css';
 
@@ -75,16 +76,17 @@ export function IskinProjection({eager=false}: {eager?: boolean}) {
       }).catch(()=>{started=false;});
     };
     const observer=new IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting); sync();});
-    observer.observe(el); motion.addEventListener('change',sync); document.addEventListener('visibilitychange',sync);
+    const stopListening=listenMediaChange(motion,sync);
+    observer.observe(el); document.addEventListener('visibilitychange',sync);
     poster.addEventListener('load',sync);
     return () => {
       disposed=true; observer.disconnect(); cancelAnimationFrame(request);
-      motion.removeEventListener('change',sync); document.removeEventListener('visibilitychange',sync);
+      stopListening(); document.removeEventListener('visibilitychange',sync);
       poster.removeEventListener('load',sync);
     };
   }, []);
   return <div className="iskin-projection">
-    <img src="/characters/iskin-projection-reading.webp" alt="Искин с виртуальной книгой, в нитях голубого света" width="428" height="618" loading={eager?'eager':'lazy'} decoding="async" />
+    <img loading={eager?'eager':'lazy'} src="/characters/iskin-projection-reading.webp" alt="Искин с виртуальной книгой, в нитях голубого света" width="428" height="618" decoding="async" />
     <canvas ref={canvas} width={428} height={618} aria-hidden="true" />
   </div>;
 }

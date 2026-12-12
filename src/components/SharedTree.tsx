@@ -71,12 +71,32 @@ export default function SharedTree({ openingDay }: { openingDay: string }) {
 
   useEffect(() => {
     if (busy || error) return;
-    const refresh = () => { if (!document.hidden) void request(); };
-    refresh();
-    const timer = setInterval(refresh, 20000);
+    const section = document.getElementById('tree');
+    let near = !section || !('IntersectionObserver' in window);
+    let timer: ReturnType<typeof setTimeout>;
+    let disposed = false;
+    let fetching = false;
+    const refresh = async () => {
+      clearTimeout(timer);
+      if (disposed || fetching || document.hidden || !near) return;
+      fetching = true;
+      await request();
+      fetching = false;
+      // Spread polls from visitors who all watched the countdown finish together.
+      if (!disposed && !document.hidden && near) timer = setTimeout(refresh, 19000 + Math.random() * 2000);
+    };
+    const observer = near ? null : new IntersectionObserver(entries => {
+      const entry = entries[entries.length - 1];
+      near = entry.isIntersecting;
+      void refresh();
+    }, { rootMargin: '350px 0px' });
+    if (observer && section) observer.observe(section);
+    else void refresh();
     document.addEventListener('visibilitychange', refresh);
     return () => {
-      clearInterval(timer);
+      disposed = true;
+      observer?.disconnect();
+      clearTimeout(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [busy,error,request]);
@@ -85,7 +105,9 @@ export default function SharedTree({ openingDay }: { openingDay: string }) {
     if (!firstLoad.current || (!snapshot && !error)) return;
     firstLoad.current = false;
     // The shelf moves down when the tree replaces its loading indicator.
-    if (location.hash === '#books') document.getElementById('books')?.scrollIntoView();
+    const shelf = document.getElementById('books');
+    if (location.hash === '#books' && shelf && shelf.getBoundingClientRect().top > 0 &&
+        window.scrollY > (document.getElementById('tree')?.offsetTop ?? 0)) shelf.scrollIntoView();
   }, [snapshot,error]);
 
   const alert = error && <div className="tree-intro" role="alert">{error}{' '}

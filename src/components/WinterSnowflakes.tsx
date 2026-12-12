@@ -23,10 +23,10 @@ export default function WinterSnowflakes() {
 
   return <>
     <div className="tree-window" role="group" aria-label="Три бумажные снежинки на ёлке">
-      <img src="/winter/spruce-before-opening-420.webp"
+      <img loading="lazy" src="/winter/spruce-before-opening-420.webp"
         srcSet="/winter/spruce-before-opening-420.webp 420w, /winter/spruce-before-opening-820.webp 820w"
         sizes="(max-width:700px) min(86vw, 370px), min(39vw, 410px)" width={820} height={1025}
-        loading="lazy" decoding="async" alt="Целая зелёная ель у арочных окон библиотеки. За стеклом заснеженный Петербург." />
+        decoding="async" alt="Целая зелёная ель у арочных окон библиотеки. За стеклом заснеженный Петербург." />
       {snowflakes.map((flake,i) => <button key={flake.place} type="button" className="tree-paper-flake"
         style={{left:flake.x+'%', top:flake.y+'%'}} aria-pressed={selected===i}
         aria-label={'Раскрыть снежинку '+flake.place} aria-controls="tree-winter-note" onClick={() => unfold(i)}>

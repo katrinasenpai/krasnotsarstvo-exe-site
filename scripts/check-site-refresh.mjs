@@ -30,7 +30,13 @@ const glb=await readFile('public/ar/iskin-projection-billboard.glb');
 assert.equal(glb.toString('utf8',0,4),'glTF');
 const model=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)));
 const motion = await import('../src/data/projection-motion.mjs');
-assert.deepEqual(model.images.map(image=>image.name),[...motion.poses,'Leaf']);
+assert.deepEqual(model.images.map(image=>image.name),['Poses','Leaf']);
+assert.equal(model.materials.length,2,'Only two transparent surfaces in Scene Viewer');
+assert.equal(model.meshes.length,2);
+for(const pose of motion.poses) {
+  const bone=model.nodes.findIndex(n=>n.name===pose+'Low');
+  assert(model.animations[0].channels.some(channel=>channel.target.node===bone && channel.target.path==='scale'),pose+' is animated');
+}
 assert.equal(model.skins.length,1,'Projection and turning leaf use a native skeletal animation');
 assert(model.animations[0].samplers.every(s=>s.interpolation==='LINEAR'));
 assert(model.animations.length>0);
@@ -56,7 +62,7 @@ for(let offset=0;usdz.readUInt32LE(offset)===0x04034b50;) {
   entries.push(name);
   offset=dataStart+usdz.readUInt32LE(offset+18);
 }
-assert.deepEqual(entries,['projection.usdc',...model.images.map(img=>'textures/'+img.name+'.png')]);
+assert.deepEqual(entries,['projection.usdc',...[...motion.poses,'Leaf'].map(name=>'textures/'+name+'.png')]);
 assert(usdz.length<1_000_000,'Quick Look mobile download budget');
 const config=ts.readConfigFile('tsconfig.app.json',ts.sys.readFile);
 const parsed=ts.parseJsonConfigFileContent(config.config,ts.sys,'.');
@@ -65,6 +71,6 @@ const diagnostics=ts.getPreEmitDiagnostics(program);
 const legacy=diagnostics.filter(d=>d.file?.fileName.replaceAll('\\','/').endsWith('/SplashCursor.tsx'));
 const current=diagnostics.filter(d=>!legacy.includes(d));
 if(current.length) { console.error(ts.formatDiagnosticsWithColorAndContext(current,{getCurrentDirectory:()=>process.cwd(),getCanonicalFileName:f=>f,getNewLine:()=> '\n'})); process.exitCode=1; }
-console.log(JSON.stringify({locations:places.length,libraries:14,characters:modules.characters.charactersData.length,quizQuestions:quizQuestions.length,quizResults:reached.size,pathsChecked:5**quizQuestions.length,ties,arPoses:model.images.length,typeErrorsOutsideLegacy:current.length,existingSplashCursorTypeErrors:legacy.length,examplePaths},null,2));
+console.log(JSON.stringify({locations:places.length,libraries:14,characters:modules.characters.charactersData.length,quizQuestions:quizQuestions.length,quizResults:reached.size,pathsChecked:5**quizQuestions.length,ties,arPoses:motion.poses.length,arMaterials:model.materials.length,typeErrorsOutsideLegacy:current.length,existingSplashCursorTypeErrors:legacy.length,examplePaths},null,2));
 await mkdir('tmp',{recursive:true});
 await writeFile('tmp/quiz-paths.json',JSON.stringify(examplePaths));

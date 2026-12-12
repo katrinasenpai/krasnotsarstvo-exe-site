@@ -1,5 +1,6 @@
 import { ChefHat, Compass, Feather, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
+import { useNearViewport } from './DeferredContent';
 import './FestivalDuck.css';
 
 const books = [
@@ -9,6 +10,7 @@ const books = [
 ];
 
 export default function FestivalDuck() {
+  const art = useNearViewport();
   const [hiding, setHiding] = useState(() => Math.floor(Math.random() * books.length));
   const [checked, setChecked] = useState<number[]>([]);
   const [hint, setHint] = useState(false);
@@ -20,7 +22,7 @@ export default function FestivalDuck() {
   }
   const message = found ? 'Кря! Вы нашли утку!' : hint ? `Кажется, клюв выглядывает из-за книги «${books[hiding].title}».`
     : checked.length ? 'Здесь пусто. Загляните за другую книгу!' : 'Одна утка уже прячется на нашей полке. Загляните за книгу!';
-  return <section id="duck" className="festival-duck" aria-labelledby="duck-title">
+  return <section ref={art.ref} data-near={art.ready} id="duck" className="festival-duck" aria-labelledby="duck-title">
     <div className="festival-duck__copy">
       <p className="festival-kind">Квест с 23 декабря</p>
       <h2 id="duck-title">Найди утку</h2>

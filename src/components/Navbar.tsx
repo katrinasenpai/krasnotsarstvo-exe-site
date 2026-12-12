@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import LogoIcon from '../assets/icons/logo.svg?react';
 import './Navbar.css';
 import { Camera } from 'lucide-react';
+import { listenMediaChange } from '../utils/mediaQuery';
 
 // Определяем типы для наших данных, чтобы всё было строго
 type NavLink = {
@@ -23,6 +24,7 @@ export function Navbar({ navLinks }: NavbarProps) {
   useEffect(() => {
     if (!isMobileMenuOpen) return;
     const panel = drawer.current;
+    const trigger = opener.current;
     const items = Array.from(panel?.querySelectorAll<HTMLElement>('a[href], button') ?? []);
     panel?.querySelector('button')?.focus({preventScroll:true});
     const previous = document.body.style.overflow;
@@ -36,20 +38,20 @@ export function Navbar({ navLinks }: NavbarProps) {
       if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
     const desktop = window.matchMedia('(min-width: 768px)');
-    desktop.addEventListener('change',close);
+    const stopListening=listenMediaChange(desktop,close);
     document.addEventListener('keydown',keyboard);
     return () => {
       document.body.style.overflow = previous;
       document.removeEventListener('keydown',keyboard);
-      desktop.removeEventListener('change',close);
-      opener.current?.focus({preventScroll:true});
+      stopListening();
+      trigger?.focus({preventScroll:true});
     };
   }, [isMobileMenuOpen]);
 
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
     e.preventDefault();
     document.getElementById(targetId)?.scrollIntoView({
-      behavior: 'instant',
+      behavior: 'auto',
       block: 'start',
     });
     // Закрываем мобильное меню после клика
@@ -59,7 +61,7 @@ export function Navbar({ navLinks }: NavbarProps) {
   const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     document.getElementById('home')?.scrollIntoView({
-      behavior: 'instant',
+      behavior: 'auto',
       block: 'start',
     });
     // Закрываем мобильное меню после клика

@@ -16,6 +16,14 @@ const leaf = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="192" he
 const textures = await Promise.all(poses.map(async name=>({name,png:await readFile('tmp/projection/'+name+'.png')})));
 textures.push({name:'Leaf',png:await sharp(leaf).png().toBuffer()});
 
+const base='public/ar/iskin-projection-billboard';
+const glb=await createGlb(textures);
+if (process.argv.includes('--glb-only')) {
+  await writeFile(base+'.glb',glb);
+  console.log('Generated Android projection. GLB '+glb.length+' bytes.');
+  process.exit(0);
+}
+
 const scratch = await mkdtemp(join(tmpdir(),'iskin-usd-'));
 try {
   const ascii = join(scratch,'projection.usda'), crate = join(scratch,'projection.usdc');
@@ -26,9 +34,7 @@ try {
   } else {
     execFileSync('usdcat',[ascii,'-o',crate],{stdio:'inherit'});
   }
-  const glb=createGlb(textures);
   const usdz=createUsdz([['projection.usdc',await readFile(crate)],...textures.map(({name,png})=>['textures/'+name+'.png',png])]);
-  const base='public/ar/iskin-projection-billboard';
   await writeFile(base+'.glb',glb);
   await writeFile(base+'.usdz',usdz);
   console.log('Generated native projection. GLB '+glb.length+' bytes, USDZ '+usdz.length+' bytes.');

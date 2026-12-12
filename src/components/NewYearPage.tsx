@@ -1,6 +1,8 @@
 import { ArrowLeft, ArrowUpRight, Camera, Coffee, Dice5, FlaskConical, Gamepad2, Images, Mail, MapPin, Mic, Sparkles, Ticket } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import './NewYearPage.css';
+import { useNearViewport } from './DeferredContent';
+import { ResponsiveArtwork } from './ResponsiveArtwork';
 import MemoryTree from './MemoryTree';
 import WinterOracle from './WinterOracle';
 import WinterShelf from './WinterShelf';
@@ -20,6 +22,7 @@ const program = [
 ];
 
 export default function NewYearPage() {
+  const letter = useNearViewport();
   const [bookIndex, chooseBook] = useState(0);
   useEffect(() => {
     const id = window.location.hash.slice(1);
@@ -28,11 +31,9 @@ export default function NewYearPage() {
   return <main className="new-year">
     <FestivalNav />
     <header className="new-year__hall">
-      <picture>
-        <source media="(max-width: 720px)" srcSet="/winter/festival-hall-small.webp" />
-        <img className="new-year__scene" src="/winter/festival-hall.webp" fetchPriority="high"
-          alt="Искин протягивает письмо с сургучной печатью. Рядом с настольной игрой спряталась маленькая утка." />
-      </picture>
+      <ResponsiveArtwork mobile="/winter/festival-hall-small.webp" desktop="/winter/festival-hall.webp"
+        breakpoint={720} className="new-year__scene" {...{fetchpriority: "high"}}
+        alt="Искин протягивает письмо с сургучной печатью. Рядом с настольной игрой спряталась маленькая утка." />
       <div className="new-year__invitation">
         <p className="festival-kind">Семейный фестиваль</p>
         <h1>Новый год <span>в КрасноЦарстве</span></h1>
@@ -66,7 +67,7 @@ export default function NewYearPage() {
     <MemoryTree />
     <WinterOracle onBookSelect={chooseBook} />
     <WinterShelf index={bookIndex} choose={chooseBook} />
-    <footer id="letter" className="new-year__closing">
+    <footer ref={letter.ref} data-near={letter.ready} id="letter" className="new-year__closing">
       <details className="winter-mail">
         <summary>
           <span className="winter-flap" aria-hidden="true" />

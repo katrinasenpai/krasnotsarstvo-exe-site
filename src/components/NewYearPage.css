@@ -239,3 +239,5 @@
   .new-year__program li { padding-left: 2.6rem; position: relative; }
   .new-year__icon { position: absolute; width: 24px; left: 0; top: 1.15rem; }
 }
+
+.new-year__closing[data-near=false] .winter-mail { --paper-texture: none; }

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { charactersData } from '../data/characters';
+import { ResponsiveArtwork } from './ResponsiveArtwork';
 import library from '../assets/backgrounds/bg1.webp';
 import libraryMobile from '../assets/backgrounds/bg1-mobile.webp';
 import './CharacterShowcase.css';
@@ -52,7 +53,7 @@ export function CharacterShowcase() {
 
     <div id="cast-story" className="cast-story" role="tabpanel" aria-labelledby={`cast-tab-${character.id}`} tabIndex={0}>
       <div className="cast-portrait">
-        <picture className="cast-portrait__backdrop" aria-hidden="true"><source media="(max-width: 700px)" srcSet={libraryMobile} /><img src={library} alt="" decoding="async" /></picture>
+        <ResponsiveArtwork pictureClass="cast-portrait__backdrop" mobile={libraryMobile} desktop={library} alt="" decoding="async" />
         <span className="cast-portrait__orbit" aria-hidden="true" />
         <img key={`${character.id}-${appearance}`} className="cast-portrait__figure" src={portrait?.src || character.image} alt={portrait?.label || character.imageAlt || character.name} decoding="async" />
         {character.variants && <div className="cast-appearances">

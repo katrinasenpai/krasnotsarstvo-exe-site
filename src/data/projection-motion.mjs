@@ -2,7 +2,7 @@
 export const poses = ['reading', 'closing', 'stowed', 'reach', 'approach', 'touch'];
 export const cycle = [[0,0],[2.85,0],[3.43,1],[3.82,1],[4.37,2],[4.67,2],[5.18,3],[5.48,4],[5.74,5],
   [6.80,5],[7.08,4],[7.39,3],[7.94,2],[8.24,2],[8.75,1],[9.02,1],[9.62,0],[10.2,0]];
-export const duration = cycle.at(-1)[0];
+export const duration = cycle[cycle.length - 1][0];
 export const turns = [[.25,1.30],[1.58,2.63]];
 export const leafColumns = 6;
 const ease = t => t*t*(3-2*t);

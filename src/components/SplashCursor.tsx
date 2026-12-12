@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
+const defaultBackColor = { r: 0.5, g: 0, b: 0 };
+
 function SplashCursor({
   SIM_RESOLUTION = 128,
-  DYE_RESOLUTION = 1440,
+  DYE_RESOLUTION = 768,
   CAPTURE_RESOLUTION = 512,
   DENSITY_DISSIPATION = 3.5,
   VELOCITY_DISSIPATION = 2,
@@ -14,10 +16,10 @@ function SplashCursor({
   SPLAT_FORCE = 6000,
   SHADING = true,
   COLOR_UPDATE_SPEED = 10,
-  BACK_COLOR = { r: 0.5, g: 0, b: 0 },
+  BACK_COLOR = defaultBackColor,
   TRANSPARENT = true
 }) {
-  const canvasRef = useRef(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -56,7 +58,10 @@ function SplashCursor({
 
     const pointers = [new pointerPrototype()];
 
-    const { gl, ext } = getWebGLContext(canvas);
+    const context = getWebGLContext(canvas);
+    if (!context) return;
+    const { gl, ext } = context;
+    const maxSide = Math.min(2560, gl.getParameter(gl.MAX_TEXTURE_SIZE));
     if (!ext.supportLinearFiltering) {
       config.DYE_RESOLUTION = 256;
       config.SHADING = false;
@@ -77,6 +82,7 @@ function SplashCursor({
           canvas.getContext('webgl', params) ||
           canvas.getContext('experimental-webgl', params);
 
+      if (!gl) return null;
       let halfFloat;
       let supportLinearFiltering;
       if (isWebGL2) {
@@ -91,6 +97,7 @@ function SplashCursor({
       const halfFloatTexType = isWebGL2
         ? gl.HALF_FLOAT
         : halfFloat && halfFloat.HALF_FLOAT_OES;
+      if (!halfFloatTexType) return null;
       let formatRGBA;
       let formatRG;
       let formatR;
@@ -104,6 +111,7 @@ function SplashCursor({
         formatRG = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
         formatR = getSupportedFormat(gl, gl.RGBA, gl.RGBA, halfFloatTexType);
       }
+      if (!formatRGBA || !formatRG || !formatR) return null;
 
       return {
         gl,
@@ -149,6 +157,8 @@ function SplashCursor({
         0
       );
       const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      gl.deleteFramebuffer(fbo);
+      gl.deleteTexture(texture);
       return status === gl.FRAMEBUFFER_COMPLETE;
     }
 
@@ -621,6 +631,10 @@ function SplashCursor({
           filtering
         );
 
+      releaseFBO(divergence);
+      releaseFBO(curl);
+      releaseFBO(pressure?.read);
+      releaseFBO(pressure?.write);
       divergence = createFBO(
         simRes.width,
         simRes.height,
@@ -714,11 +728,18 @@ function SplashCursor({
       };
     }
 
+    function releaseFBO(target: {fbo: WebGLFramebuffer; texture: WebGLTexture} | undefined) {
+      if (!target) return;
+      gl.deleteFramebuffer(target.fbo);
+      gl.deleteTexture(target.texture);
+    }
+
     function resizeFBO(target, w, h, internalFormat, format, type, param) {
       const newFBO = createFBO(w, h, internalFormat, format, type, param);
       copyProgram.bind();
       gl.uniform1i(copyProgram.uniforms.uTexture, target.attach(0));
       blit(newFBO);
+      releaseFBO(target);
       return newFBO;
     }
 
@@ -733,6 +754,7 @@ function SplashCursor({
         type,
         param
       );
+      releaseFBO(target.write);
       target.write = createFBO(w, h, internalFormat, format, type, param);
       target.width = w;
       target.height = h;
@@ -748,18 +770,21 @@ function SplashCursor({
     }
 
     updateKeywords();
+    resizeCanvas();
     initFramebuffers();
+    let frame = 0;
     let lastUpdateTime = Date.now();
     let colorUpdateTimer = 0.0;
 
     function updateFrame() {
+      if (gl.isContextLost()) return;
       const dt = calcDeltaTime();
       if (resizeCanvas()) initFramebuffers();
       updateColors(dt);
       applyInputs();
       step(dt);
       render(null);
-      requestAnimationFrame(updateFrame);
+      frame = requestAnimationFrame(updateFrame);
     }
 
     function calcDeltaTime() {
@@ -771,8 +796,8 @@ function SplashCursor({
     }
 
     function resizeCanvas() {
-      const width = scaleByPixelRatio(canvas.clientWidth);
-      const height = scaleByPixelRatio(canvas.clientHeight);
+      const width = Math.max(1, scaleByPixelRatio(canvas.clientWidth));
+      const height = Math.max(1, scaleByPixelRatio(canvas.clientHeight));
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -1070,14 +1095,14 @@ function SplashCursor({
       let aspectRatio = gl.drawingBufferWidth / gl.drawingBufferHeight;
       if (aspectRatio < 1) aspectRatio = 1.0 / aspectRatio;
       const min = Math.round(resolution);
-      const max = Math.round(resolution * aspectRatio);
+      const max = Math.min(maxSide, Math.round(resolution * aspectRatio));
       if (gl.drawingBufferWidth > gl.drawingBufferHeight)
         return { width: max, height: min };
       else return { width: min, height: max };
     }
 
     function scaleByPixelRatio(input) {
-      const pixelRatio = window.devicePixelRatio || 1;
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5, maxSide / Math.max(1, canvas.clientWidth, canvas.clientHeight));
       return Math.floor(input * pixelRatio);
     }
 
@@ -1091,45 +1116,23 @@ function SplashCursor({
       return hash;
     }
 
-    window.addEventListener('mousedown', (e) => {
+    function mouseDown(e: MouseEvent) {
       const pointer = pointers[0];
       const posX = scaleByPixelRatio(e.clientX);
       const posY = scaleByPixelRatio(e.clientY);
       updatePointerDownData(pointer, -1, posX, posY);
       clickSplat(pointer);
-    });
+    }
 
-    document.body.addEventListener('mousemove', function handleFirstMouseMove(e) {
-      const pointer = pointers[0];
-      const posX = scaleByPixelRatio(e.clientX);
-      const posY = scaleByPixelRatio(e.clientY);
-      const color = generateColor();
-      updateFrame();
-      updatePointerMoveData(pointer, posX, posY, color);
-      document.body.removeEventListener('mousemove', handleFirstMouseMove);
-    });
-
-    window.addEventListener('mousemove', (e) => {
+    function mouseMove(e: MouseEvent) {
       const pointer = pointers[0];
       const posX = scaleByPixelRatio(e.clientX);
       const posY = scaleByPixelRatio(e.clientY);
       const color = pointer.color;
       updatePointerMoveData(pointer, posX, posY, color);
-    });
+    }
 
-    document.body.addEventListener('touchstart', function handleFirstTouchStart(e) {
-      const touches = e.targetTouches;
-      const pointer = pointers[0];
-      for (let i = 0; i < touches.length; i++) {
-        const posX = scaleByPixelRatio(touches[i].clientX);
-        const posY = scaleByPixelRatio(touches[i].clientY);
-        updateFrame();
-        updatePointerDownData(pointer, touches[i].identifier, posX, posY);
-      }
-      document.body.removeEventListener('touchstart', handleFirstTouchStart);
-    });
-
-    window.addEventListener('touchstart', (e) => {
+    function touchStart(e: TouchEvent) {
       const touches = e.targetTouches;
       const pointer = pointers[0];
       for (let i = 0; i < touches.length; i++) {
@@ -1137,31 +1140,32 @@ function SplashCursor({
         const posY = scaleByPixelRatio(touches[i].clientY);
         updatePointerDownData(pointer, touches[i].identifier, posX, posY);
       }
-    });
+    }
 
-    window.addEventListener(
-      'touchmove',
-      (e) => {
-        const touches = e.targetTouches;
-        const pointer = pointers[0];
-        for (let i = 0; i < touches.length; i++) {
-          const posX = scaleByPixelRatio(touches[i].clientX);
-          const posY = scaleByPixelRatio(touches[i].clientY);
-          updatePointerMoveData(pointer, posX, posY, pointer.color);
-        }
-      },
-      false
-    );
-
-    window.addEventListener('touchend', (e) => {
-      const touches = e.changedTouches;
+    function touchMove(e: TouchEvent) {
       const pointer = pointers[0];
-      for (let i = 0; i < touches.length; i++) {
-        updatePointerUpData(pointer);
+      for (const touch of Array.from(e.targetTouches)) {
+        updatePointerMoveData(pointer, scaleByPixelRatio(touch.clientX), scaleByPixelRatio(touch.clientY), pointer.color);
       }
-    });
+    }
 
+    const touchEnd = () => updatePointerUpData(pointers[0]);
+    pointers[0].color = generateColor();
     updateFrame();
+    window.addEventListener('mousedown', mouseDown);
+    window.addEventListener('mousemove', mouseMove);
+    window.addEventListener('touchstart', touchStart);
+    window.addEventListener('touchmove', touchMove);
+    window.addEventListener('touchend', touchEnd);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('mousedown', mouseDown);
+      window.removeEventListener('mousemove', mouseMove);
+      window.removeEventListener('touchstart', touchStart);
+      window.removeEventListener('touchmove', touchMove);
+      window.removeEventListener('touchend', touchEnd);
+      for (const buffer of [dye.read, dye.write, velocity.read, velocity.write, pressure.read, pressure.write, curl, divergence]) releaseFBO(buffer);
+    };
 
   }, [
     SIM_RESOLUTION,

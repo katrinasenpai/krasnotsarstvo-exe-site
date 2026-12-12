@@ -2,6 +2,8 @@
 
 import React, { useRef, useState, useEffect, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
+import { ResponsiveArtwork } from './components/ResponsiveArtwork';
+import { OptionalFeature } from './components/OptionalFeature';
 import { WinterInvitation } from './components/WinterInvitation';
 
 // Эффект дыма за курсором подгружается отдельно, чтобы не утяжелять основной бандл
@@ -117,7 +119,7 @@ function App() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const section = document.getElementById(window.location.hash.slice(1));
-      section?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      section?.scrollIntoView({ behavior: 'auto', block: 'start' });
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
@@ -187,7 +189,7 @@ function App() {
     <>
     <div className="site-page min-h-screen bg-midnight-ink text-off-white pl-0 md:pl-20">
       {showSplashCursor && (
-        <Suspense fallback={null}>
+        <OptionalFeature><Suspense fallback={null}>
           <SplashCursor
             SPLAT_FORCE={2000}        // <-- Уменьшили силу (было 6000 по умолчанию)
             DENSITY_DISSIPATION={4}   // <-- Как быстро исчезает "дым"
@@ -195,14 +197,14 @@ function App() {
             CURL={10}                // <-- Степень "завихрения"
             PRESSURE={0.2}           // <-- Сила "давления" жидкости
           />
-        </Suspense>
+        </Suspense></OptionalFeature>
       )}
       <Navbar navLinks={navLinks} />
       <WinterInvitation />
 
       {/* HERO */}
       <section id="home" className="hero-shell relative overflow-hidden bg-midnight-ink ">
-        <picture><source media="(max-width: 700px)" srcSet={heroMobile} /><img src={heroBg} alt="Библиотека КрасноЦарства" width="1920" height="1080" {...{fetchpriority: "high"}} decoding="async" className="hero-shell__background absolute inset-0 z-0 h-full w-full object-cover" /></picture>
+        <ResponsiveArtwork mobile={heroMobile} desktop={heroBg} alt="Библиотека КрасноЦарства" width="1920" height="1080" {...{fetchpriority: "high"}} decoding="async" className="hero-shell__background absolute inset-0 z-0 h-full w-full object-cover" />
         <div className="hero-shell__content relative z-10 px-6 sm:px-10 md:px-16 lg:px-20">
           <div className="hero-story"><p className="hero-story__eyebrow">ФЭНТЕЗИЙНАЯ ВИЗУАЛЬНАЯ НОВЕЛЛА</p><h1>КрасноЦарство<span>.exe</span></h1><p className="hero-story__lead">У каждого места есть другая сторона.<br />У каждой истории есть тот, кто её помнит.</p><a className="hero-story__release" href="#download">Первая часть · первая половина декабря 2026</a></div>
           <div className="hero-shell__actions" aria-label="Основные действия КрасноЦарства">
@@ -393,7 +395,7 @@ function App() {
                 className="flex-shrink-0 w-full sm:w-1/2 lg:w-1/3 rounded-lg overflow-hidden border-2 border-transparent hover:border-gold-leaf transition-all duration-300"
               >
                 <div className="aspect-video">
-                  <img src={galleryThumbs[index]} width="640" height="360" alt={`Скриншот галереи ${index + 1}`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  <img loading="lazy" src={galleryThumbs[index]} width="640" height="360" alt={`Скриншот галереи ${index + 1}`} decoding="async" className="w-full h-full object-cover" />
                 </div>
               </button>
             ))}

@@ -26,8 +26,8 @@ export function HeroOracleInvite() {
         <p className="oracle-teaser__note">22 хронокарты · 3 вопроса · книга в дорогу</p>
       </div>
       <a className="oracle-teaser__destination" href="/book-oracle/" onPointerEnter={prepareVisit} onFocus={prepareVisit} aria-label="Войти в шатёр гадалки">
-        <img className="oracle-teaser__tent" src="/chronocards/tent.webp" alt="" loading="lazy" />
-        <img className="oracle-teaser__seer" src="/chronocards/seer-welcome.webp" alt="Гадалка с колодой хронокарт" loading="lazy" />
+        <img loading="lazy" className="oracle-teaser__tent" src="/chronocards/tent.webp" alt="" />
+        <img loading="lazy" className="oracle-teaser__seer" src="/chronocards/seer-welcome.webp" alt="Гадалка с колодой хронокарт" />
         <span>Шатёр гадалки<small>Войти</small></span>
       </a>
       <aside className="oracle-teaser__ar" aria-labelledby="iskin-ar-invite-title">

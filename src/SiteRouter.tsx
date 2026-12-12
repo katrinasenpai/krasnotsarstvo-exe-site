@@ -19,8 +19,16 @@ const isOracle = (pathname: string) => normalize(pathname) === bookOraclePath;
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function RouteFailure() {
-  return <div className="route-error" role="alert"><StaticPageReady /><p>Страница пока не открылась. Попробуйте загрузить её ещё раз.</p><a href="/book-oracle/">Повторить загрузку оракула</a></div>;
+function RouteFailure({oracle = false}: {oracle?: boolean}) {
+  return <div className="route-error" role="alert">
+    <p>Не удалось загрузить интерактивную часть страницы.</p>
+    <a href={oracle ? '/book-oracle/' : window.location.href}
+      onClick={event => {
+        event.preventDefault();
+        if (oracle) window.location.assign('/book-oracle/');
+        else window.location.reload();
+      }}>{oracle ? 'Повторить загрузку оракула' : 'Обновить страницу'}</a>
+  </div>;
 }
 
 class RouteBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
@@ -36,7 +44,8 @@ function OracleScene({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     let cancelled = false;
     const images = Array.from(document.querySelectorAll<HTMLImageElement>('.book-oracle-page img'));
-    void Promise.race([Promise.allSettled(images.map((image) => image.decode())), wait(4500)])
+    const decoded = images.map(async image => { try { await image.decode?.(); } catch { /* Leave the image placeholder. */ } });
+    void Promise.race([Promise.all(decoded), wait(4500)])
       .then(() => { if (!cancelled) onReady(); });
     return () => { cancelled = true; };
   }, [onReady]);
@@ -109,7 +118,7 @@ export default function SiteRouter() {
         window.history.pushState(null, '', url.pathname + url.search + url.hash);
         setFog('waiting');
         setPathname(url.pathname);
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }).catch(() => {
         if (current !== sequence.current) return;
         clearFog();
@@ -161,6 +170,6 @@ export default function SiteRouter() {
       </RouteBoundary>
     </div>
     {fog && <OracleFog phase={fog} />}
-    {failed && <RouteFailure />}
+    {failed && <RouteFailure oracle />}
   </>;
 }

@@ -34,8 +34,8 @@ function Garland() {
         <circle cy="45" r="17" fill="url(#winter-bulb)" />
       </g>)}
     </svg>
-    <img src="/winter/ball-real-most-small.webp" alt="" loading="lazy" width="215" height="260" />
-    <img src="/winter/ball-hall-small.webp" alt="" loading="lazy" width="215" height="260" />
+    <img loading="lazy" src="/winter/ball-real-most-small.webp" alt="" width="215" height="260" />
+    <img loading="lazy" src="/winter/ball-hall-small.webp" alt="" width="215" height="260" />
   </div>;
 }
 
@@ -92,13 +92,13 @@ export default function WinterOracle({ onBookSelect }: { onBookSelect: (index: n
 
   return <section id="prediction" ref={stage} aria-labelledby="prediction-title"
     className={card ? 'winter-oracle winter-oracle--read' : 'winter-oracle'}>
-    <img className="winter-oracle__tent" src="/chronocards/tent.webp" width="1920" height="1080"
-      loading="lazy" decoding="async" alt="" />
+    <img loading="lazy" className="winter-oracle__tent" src="/chronocards/tent.webp" width="1920" height="1080"
+      decoding="async" alt="" />
     <Garland />
     <div className="winter-oracle__portrait">
       <div className="winter-oracle__seer">
-        <img src={card ? '/chronocards/seer-read.webp' : '/chronocards/seer-welcome.webp'}
-          width="512" height="1024" loading="lazy" alt="Гадалка со снежинками в синих косах держит хронокарты" />
+        <img loading="lazy" src={card ? '/chronocards/seer-read.webp' : '/chronocards/seer-welcome.webp'}
+          width="512" height="1024" alt="Гадалка со снежинками в синих косах держит хронокарты" />
         <Snowflake className="winter-pin" aria-hidden="true" />
         <Snowflake className="winter-pin" aria-hidden="true" />
         <Snowflake className="winter-pin" aria-hidden="true" />
@@ -120,7 +120,7 @@ export default function WinterOracle({ onBookSelect }: { onBookSelect: (index: n
               style={{ '--angle': `${offset * 2.2}deg`, '--drop': `${offset ** 2 * .85}%`,
                 '--delay': `${Math.abs(offset) * 32}ms` } as CSSProperties}
               onKeyDown={event => moveFocus(event, slot)} onClick={() => setSelected(number)}>
-              <img src={cardBack} loading="lazy" alt="" width="620" height="930" />
+              <img loading="lazy" src={cardBack} alt="" width="620" height="930" />
             </button>;
           })}
         </div>)}

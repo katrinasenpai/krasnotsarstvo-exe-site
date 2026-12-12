@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { OptionalFeature } from './OptionalFeature';
+import { ResponsiveArtwork } from './ResponsiveArtwork';
 
-function useNearViewport() {
+export function useNearViewport() {
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -19,10 +21,15 @@ function useNearViewport() {
 export function DeferredContent({children, height=600}: {children:ReactNode; height?:number}) {
   const {ref, ready} = useNearViewport();
   const fallback = <div style={{minHeight:height}} className="section-loading" role="status">Открываем следующую страницу…</div>;
-  return <div ref={ref}>{ready ? <Suspense fallback={fallback}>{children}</Suspense> : fallback}</div>;
+  const unavailable = <div role="alert" className="section-loading">
+    <p>Этот раздел не загрузился. <button type="button" className="underline" onClick={()=>window.location.reload()}>Обновить страницу</button></p>
+  </div>;
+  return <div ref={ref}>{ready ?
+    <OptionalFeature fallback={unavailable}><Suspense fallback={fallback}>{children}</Suspense></OptionalFeature>
+    : fallback}</div>;
 }
 
 export function SceneArtwork({src, mobile}: {src:string; mobile:string}) {
   const {ref, ready} = useNearViewport();
-  return <div ref={ref} className="scene-artwork" aria-hidden="true">{ready && <picture><source media="(max-width: 700px)" srcSet={mobile} /><img src={src} alt="" decoding="async" /></picture>}</div>;
+  return <div ref={ref} className="scene-artwork" aria-hidden="true">{ready && <ResponsiveArtwork mobile={mobile} desktop={src} alt="" decoding="async" />}</div>;
 }
