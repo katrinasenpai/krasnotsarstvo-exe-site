@@ -31,6 +31,7 @@
 .cast-appearances > div { display: flex; gap: .65rem; }
 .cast-appearances button { position: relative; width: 45px; height: 54px; overflow: hidden; border: 1px solid #70818c66; background: #1a2632; transition: border-color .2s; }
 .cast-appearances button[aria-pressed=true] { border: 2px solid var(--cast-gold); }
+.cast-appearances button:focus-visible { outline: 2px solid var(--cast-gold); outline-offset: 3px; }
 .cast-appearances img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .cast-appearances span { position: absolute; inset: auto 0 0; color: #fff3d9; background: linear-gradient(transparent,#050c17); font-size: .6rem; padding: .5rem 0 .1rem; }
 .cast-epilogue { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 1.3rem 0; border-top: 1px solid #d5b87c45; color: #96a8b4; font-size: .85rem; }
@@ -44,6 +45,8 @@
   .cast-tabs strong { font-size: 1.4rem; }
   .cast-story { grid-template-columns: 1fr; }
   .cast-portrait { height: 340px; }
+  /* Keep the lantern visible above the portrait selector. */
+  .cast-portrait[data-character="albino-elves"] { height: 384px; align-items: start; padding-top: 10px; }
   .cast-portrait::before { background: linear-gradient(0deg,#0d1722,transparent 45%),#0d172277; }
   .cast-portrait__figure { height: 350px; max-width: 280px; }
   .cast-portrait__orbit { width: 65%; }

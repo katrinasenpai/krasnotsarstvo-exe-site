@@ -188,7 +188,7 @@
 }
 .festival-register {
   display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
-  margin-top: 1.45rem; min-height: 48px; padding: .65rem 1.1rem; border-radius: .4rem;
+  margin-top: clamp(1.45rem, 2.5vw, 3rem); min-height: 48px; padding: .65rem 1.1rem; border-radius: .4rem;
   background: #f0c87f; color: #25192a; font-size: clamp(1.05rem,1.25vw,1.35rem); font-weight: bold;
   box-shadow: inset 0 0 0 1px #ffe4af, 0 4px 18px #050e1890;
 }

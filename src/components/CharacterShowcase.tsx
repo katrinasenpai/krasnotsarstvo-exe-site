@@ -18,11 +18,13 @@ const cast = [
 
 export function CharacterShowcase() {
   const [selected, setSelected] = useState(0);
-  const [appearance, setAppearance] = useState(0);
+  const [appearances, setAppearances] = useState<Record<string, number>>({});
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const character = cast[selected];
+  const appearance = appearances[character.id] ?? 0;
   const portrait = character.variants?.[appearance];
-  const isHeroine = character.id === 'traveler' && (appearance === 0 || appearance === 2);
+  const isTraveler = character.id === 'traveler';
+  const isHeroine = isTraveler && (appearance === 0 || appearance === 2);
   const name = isHeroine ? 'Путница между мирами' : character.name;
   const role = isHeroine ? 'Читательница из Петербурга' : character.role;
 
@@ -52,13 +54,24 @@ export function CharacterShowcase() {
     </div>
 
     <div id="cast-story" className="cast-story" role="tabpanel" aria-labelledby={`cast-tab-${character.id}`} tabIndex={0}>
-      <div className="cast-portrait">
+      <div className="cast-portrait" data-character={character.id}>
         <ResponsiveArtwork pictureClass="cast-portrait__backdrop" mobile={libraryMobile} desktop={library} alt="" decoding="async" />
         <span className="cast-portrait__orbit" aria-hidden="true" />
         <img key={`${character.id}-${appearance}`} className="cast-portrait__figure" src={portrait?.src || character.image} alt={portrait?.label || character.imageAlt || character.name} decoding="async" />
         {character.variants && <div className="cast-appearances">
-          <p>Выберите свой облик</p>
-          <div role="group" aria-label="Облик главного героя">{character.variants.map((variant, index) => <button key={variant.label} type="button" aria-label={variant.label} aria-pressed={appearance === index} onClick={() => setAppearance(index)}><img src={variant.src} alt="" loading="lazy" /><span aria-hidden="true">0{index + 1}</span></button>)}</div>
+          <p>{isTraveler ? 'Выберите свой облик' : 'Выберите портрет'}</p>
+          <div role="group" aria-label={isTraveler ? 'Облик главного героя' : 'Портреты эльфов-альбиносов'}>
+            {character.variants.map((variant, index) => <button
+              key={variant.src}
+              type="button"
+              aria-label={variant.label}
+              aria-pressed={appearance === index}
+              onClick={() => setAppearances(current => ({ ...current, [character.id]: index }))}
+            >
+              <img loading="lazy" src={variant.src} alt="" />
+              <span aria-hidden="true">0{index + 1}</span>
+            </button>)}
+          </div>
         </div>}
       </div>
       <div className="cast-copy" key={character.id}>
