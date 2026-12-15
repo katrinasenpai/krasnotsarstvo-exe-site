@@ -211,7 +211,6 @@
   .tree-eve { padding: clamp(2rem,4vw,6rem) 6%; }
   .tree-eve-text > p { max-width: 55ch; font-size: clamp(1.15rem,1.35vw,1.65rem); }
   .tree-eve .tree-window { width: min(85%,clamp(410px,31vw,750px)); }
-  .tree-layout .tree-scene { width: min(100%, max(480px,57vh)); margin-inline: auto; }
   .new-year .winter-oracle { min-height: clamp(550px,45vw,970px); }
   .winter-oracle .winter-oracle__deck { max-width: clamp(690px,43vw,1060px); }
   .shelf-layout .shelf-spine { --height: clamp(360px,25vw,590px); }

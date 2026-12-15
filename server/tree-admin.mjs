@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
-export function startModeration(store, port, page) {
+export function startTreeAdmin(store, port, page) {
   const html = readFileSync(page);
   const admin = createServer(async (req,res) => {
     const finish = (status, body = '') => { res.writeHead(status); res.end(body); };
@@ -15,9 +15,9 @@ export function startModeration(store, port, page) {
       res.setHeader('Content-Type','text/html; charset=utf-8');
       return finish(200,html);
     }
-    if (req.url !== '/queue' || req.headers['x-tree-review'] !== '1') return finish(404);
+    if (req.url !== '/balls' || req.headers['x-tree-review'] !== '1') return finish(404);
     try {
-      if (req.method === 'POST') {
+      if (req.method === 'DELETE') {
         if (req.headers.origin !== 'http://'+host || req.headers['content-type'] !== 'application/json') return finish(403);
         let body = '';
         for await (const part of req) {
@@ -26,12 +26,12 @@ export function startModeration(store, port, page) {
         }
         let data;
         try { data = JSON.parse(body); } catch { return finish(400); }
-        const {id,version,status} = data ?? {};
-        if (!Number.isSafeInteger(id) || !Number.isSafeInteger(version) || !['approved','rejected'].includes(status)) return finish(400);
-        if (!store.decide.run(status,id,version).changes) return finish(409);
+        const {id,version} = data ?? {};
+        if (!Number.isSafeInteger(id) || !Number.isSafeInteger(version)) return finish(400);
+        if (!store.adminRemove.run(id,version).changes) return finish(409);
       } else if (req.method !== 'GET') return finish(405);
       res.setHeader('Content-Type','application/json; charset=utf-8');
-      finish(200,JSON.stringify(store.queue.all()));
+      finish(200,JSON.stringify(store.published.all()));
     } catch { finish(500); }
   });
   return new Promise((resolve,reject) => {

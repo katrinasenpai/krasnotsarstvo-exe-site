@@ -1,3 +1,5 @@
+import { ornamentUrl, sceneNames, sceneWorld } from './treeBranches';
+
 async function loadImage(src: string) {
   const img = new Image();
   img.src = src;
@@ -27,11 +29,11 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
   return [...lines, line];
 }
 
-async function postcardCanvas() {
+async function postcardCanvas(height = 1350) {
   await document.fonts.load('70px Kereru', 'С Новым годом!').catch(() => []);
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
-  canvas.height = 1350;
+  canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
   ctx.textAlign = 'center';
@@ -44,100 +46,52 @@ function png(ctx: CanvasRenderingContext2D): Promise<Blob> {
     blob => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png'));
 }
 
-export const ballWidthPercent = 11.5;
 export const defaultGreeting = 'С Новым годом!';
 
-// The live preview and PNG share a 270px footer below the lowest branch.
-export function paintGreeting(ctx: CanvasRenderingContext2D, greeting: string) {
-  const { width, height } = ctx.canvas;
-  const paragraphs = greeting.split(/\n/).map(s => s.trim()).filter(Boolean);
-  if (paragraphs.length > 4) paragraphs.splice(3, Infinity, paragraphs.slice(3).join(' '));
-  ctx.save();
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (let size = 76; size >= 16; size -= 2) {
-    ctx.font = `${size}px Kereru, Georgia, serif`;
-    const groups = paragraphs.map(p => wrap(ctx, p, 956));
-    const step = size * 1.16;
-    const block = step * groups.reduce((count, lines) => count + lines.length, 0);
-    if (block > 204 && size > 16) continue;
-    // Balance automatic wraps without introducing extra lines or splitting short words.
-    const lines = groups.flatMap((rows, i) => {
-      if (rows.length === 1) return rows;
-      const paragraph = paragraphs[i];
-      let low = Math.max(...paragraph.split(/\s+/u).map(word => ctx.measureText(word).width));
-      let high = 956;
-      while (high - low > 4) {
-        const mid = (low + high) / 2;
-        if (wrap(ctx, paragraph, mid).length > rows.length) low = mid;
-        else high = mid;
-      }
-      return wrap(ctx, paragraph, high);
-    });
-    const center = height - Math.max(85, 28 + block / 2);
-    const top = height - (lines.length > 1 ? 270 : 220);
-    const shade = ctx.createLinearGradient(0, top, 0, height);
-    shade.addColorStop(0, 'rgba(7,19,36,0)');
-    if (lines.length > 1) shade.addColorStop(.23, 'rgba(7,19,36,.78)');
-    shade.addColorStop(1, '#071324');
-    ctx.shadowColor = 'transparent';
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, top, width, height - top);
-    ctx.fillStyle = '#ffe7b5';
-    ctx.shadowColor = '#071324';
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 6;
-    lines.forEach((line, i) => ctx.fillText(line, width/2, center + (i - (lines.length-1)/2)*step, 956));
-    break;
-  }
-  ctx.restore();
-}
-
-export async function treePostcard(placements: {scene: string; x: number; y: number}[], greeting = defaultGreeting) {
-  const [ctx, tree, balls] = await Promise.all([
-    postcardCanvas(),
-    loadImage('/winter/tree.webp'),
-    Promise.all(placements.map(({scene}) => loadImage(`/winter/ball-${scene}-small.webp`))),
-  ]);
-  const { width, height } = ctx.canvas;
-  ctx.drawImage(tree, 0, 0, width, height);
-  ctx.shadowColor = '#071324';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 6;
-  const size = width * ballWidthPercent / 100;
-  placements.forEach(({x,y}, i) => {
-    const h = size * balls[i].naturalHeight / balls[i].naturalWidth;
-    ctx.drawImage(balls[i], x*width/100-size/2, y*height/100-h/2, size, h);
-  });
-  paintGreeting(ctx, greeting);
-  return png(ctx);
-}
-
-export async function winterPostcard(scene: string, memory: string): Promise<Blob> {
+// The preview, download and share sheet all use this exact PNG.
+export async function winterPostcard(scene: string, memory: string, signature: string): Promise<Blob> {
   const [ctx, paper, ball] = await Promise.all([
     postcardCanvas(),
     loadImage('/winter/postcard.webp'),
-    loadImage(`/winter/ball-${scene}.webp`),
+    loadImage(ornamentUrl(scene, true)),
   ]);
   ctx.drawImage(paper, 0, 0, 1080, 1350);
   ctx.fillStyle = '#e5c487';
-  ctx.fillRect(537, 0, 5, 62);
-  ctx.drawImage(ball, 264, 47, 552, 666);
+  ctx.fillRect(538, 0, 4, 59);
+  ctx.save();
+  ctx.shadowColor = '#040b21';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 9;
+  ctx.drawImage(ball, 320, 52, 440, 531);
+  ctx.fillStyle = '#ffdf9a';
+  ctx.font = '56px Kereru, Georgia, serif';
+  ctx.fillText((sceneNames.get(scene) ?? '').replace(/\u00ad/g,''),540,637,820);
+  ctx.fillStyle = '#fff2d6';
+  ctx.font = '34px Georgia, serif';
+  ctx.fillText(sceneWorld(scene),540,705,750);
+  ctx.restore();
 
+  const message = memory.trim()===defaultGreeting ? '' : memory.trim();
+  const author = signature.trim();
   ctx.fillStyle = '#842738';
-  ctx.font = '66px Kereru, Georgia, serif';
-  ctx.fillText('С Новым годом!', 540, 838, 710);
-  ctx.fillStyle = '#3e292b';
-  for (let size = 52; size >= 20; size--) {
-    ctx.font = `${size}px Georgia, serif`;
-    const lines = wrap(ctx, memory, 825);
-    const step = size * 1.22;
-    if (step * lines.length > 226 && size > 20) continue;
-    lines.forEach((line, i) => ctx.fillText(line, 540, 1006 + (i - (lines.length - 1) / 2) * step, 825));
-    break;
+  ctx.font = '72px Kereru, Georgia, serif';
+  ctx.fillText(defaultGreeting,540,message?851:author?945:982,760);
+  ctx.fillStyle = '#34202b';
+  if(message) {
+    const available = author ? 226 : 284;
+    for(let size=53; size>=20; size--) {
+      ctx.font = `${size}px Georgia, serif`;
+      const lines = wrap(ctx,message,866);
+      const step = size*1.19;
+      if(step*lines.length>available && size>20)continue;
+      lines.forEach((line,i)=>ctx.fillText(line,540,898+available/2+(i-(lines.length-1)/2)*step,866));
+      break;
+    }
   }
-  ctx.font = '30px Kereru, Georgia, serif';
-  ctx.fillStyle = '#765225';
-  ctx.fillText('КрасноЦарство · 2026', 540, 1157);
+  if(author) {
+    ctx.fillStyle='#75232a';
+    ctx.font='italic 43px Georgia, serif';
+    ctx.fillText(author,540,message?1168:1050,790);
+  }
   return png(ctx);
 }

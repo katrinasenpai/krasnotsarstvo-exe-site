@@ -1,18 +1,20 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { startModeration } from './tree-admin.mjs';
+import { startTreeAdmin } from './tree-admin.mjs';
 import { openTreeStore } from './tree-store.mjs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
 const endpoint = '/api/winter-tree';
-const scenes = new Set(['hall','dragon','harbor','stakan','berega','most',
-  'real-most','real-stakan','real-ohta','real-sloboda','real-okhtenka','real-rzevskaya']);
+const event = JSON.parse(readFileSync(new URL('../src/data/winterEvent.json', import.meta.url),'utf8'));
+const scenes = new Set(event.collections.flatMap(group => group.scenes.map(scene => scene.id)));
 const digest = value => createHash('sha256').update(value).digest('hex');
 
-export const opensAt = Date.parse(JSON.parse(readFileSync(new URL('../src/data/winterEvent.json', import.meta.url),'utf8')).opensAt);
+export const opensAt = Date.parse(event.opensAt);
 
 export function publicTree(store, { allowedOrigins, secure = false, now = Date.now }) {
+  // All visitors see the same public list. The private entry always comes from their own cookie.
+  let revision, publicList, publicHash;
   return async (req, res, next) => {
     if (req.url.split('?')[0] !== endpoint) return next();
     const fail = status => { res.writeHead(status); res.end(); };
@@ -47,17 +49,24 @@ export function publicTree(store, { allowedOrigins, secure = false, now = Date.n
         }
         let data;
         try { data = JSON.parse(body); } catch { return fail(400); }
-        const {id, version, scene, memory} = data ?? {};
+        const {id, version, scene, memory, signature = ''} = data ?? {};
         if (req.method !== 'POST' && (!Number.isSafeInteger(id) || !Number.isSafeInteger(version))) return fail(400);
         if (req.method !== 'DELETE' && (!scenes.has(scene) || typeof memory !== 'string' ||
-            !memory.trim() || memory.length > 140 || memory.includes('\0'))) return fail(400);
+            !memory.trim() || memory.length > 140 || memory.includes('\0') ||
+            typeof signature !== 'string' || signature.length > 40 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(signature))) return fail(400);
         const result = req.method === 'DELETE' ? store.remove.run(owner,id,version)
-          : req.method === 'POST' ? store.insert.run(owner,scene,memory.trim())
-          : store.update.run(scene,memory.trim(),owner,id,version);
+          : req.method === 'POST' ? store.insert.run(owner,scene,memory.trim(),signature.trim())
+          : store.update.run(scene,memory.trim(),signature.trim(),owner,id,version);
         if (!result.changes) return fail(409);
       }
-      const json = JSON.stringify({balls:store.published.all(), own:store.own.get(owner) ?? null});
-      const tag = '"' + digest(json) + '"';
+      const key = store.revision.get().key;
+      if (key !== revision) {
+        publicList = JSON.stringify(store.published.all());
+        publicHash = digest(publicList);
+        revision = key;
+      }
+      const own = JSON.stringify(store.own.get(owner) ?? null);
+      const tag = '"' + digest(publicHash + own) + '"';
       res.setHeader('ETag', tag);
       // Compressed responses may come back with a weak validator from Nginx.
       if (req.method === 'GET' && req.headers['if-none-match']?.split(',').some(value => {
@@ -65,7 +74,7 @@ export function publicTree(store, { allowedOrigins, secure = false, now = Date.n
         return candidate === '*' || candidate === tag || candidate === 'W/' + tag;
       })) return fail(304);
       res.setHeader('Content-Type','application/json; charset=utf-8');
-      res.end(json);
+      res.end('{"balls":' + publicList + ',"own":' + own + '}');
     } catch {
       fail(500);
     }
@@ -76,7 +85,7 @@ export async function startTree({directory,adminPort,allowedOrigins,secure=false
   const store = await openTreeStore(directory);
   let admin;
   try {
-    admin = await startModeration(store,adminPort,new URL('./tree-review.html',import.meta.url));
+    admin = await startTreeAdmin(store,adminPort,new URL('./tree-review.html',import.meta.url));
   } catch (error) {
     store.close();
     throw error;
@@ -88,9 +97,13 @@ export async function startTree({directory,adminPort,allowedOrigins,secure=false
 }
 
 export async function localTree(server) {
+  const demo = server.config.mode === 'tree-demo';
   const tree = await startTree({
-    directory: process.env.WINTER_TREE_DATA || join(process.env.LOCALAPPDATA || homedir(),'Krasnotsarstvo','preview'),
-    adminPort: Number(process.env.WINTER_TREE_ADMIN_PORT || 5186),
+    directory: demo
+      ? await (await import('../scripts/demo-tree.mjs')).createDemo([...scenes])
+      : process.env.WINTER_TREE_DATA || join(process.env.LOCALAPPDATA || homedir(),'Krasnotsarstvo','preview'),
+    adminPort: demo ? 5193 : Number(process.env.WINTER_TREE_ADMIN_PORT || 5186),
+    now: demo ? () => opensAt : undefined,
     allowedOrigins: origin => /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(origin),
   });
   server.middlewares.use(tree.handle);

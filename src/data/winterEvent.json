@@ -1,1 +1,59 @@
-{"opensAt":"2026-12-16T00:00:00+03:00"}
+{
+  "opensAt": "2026-12-16T00:00:00+03:00",
+  "collections": [
+    {
+      "name": "Красногвардейский район",
+      "shortName": "Район",
+      "scenes": [
+        { "id": "real-most", "name": "Больше\u00adохтинский мост" },
+        { "id": "real-stakan", "name": "Дом-стакан" },
+        { "id": "real-ohta", "name": "Река Охта" },
+        { "id": "real-sloboda", "name": "Ильинская слобода" },
+        { "id": "real-okhtenka", "name": "«Охтенка»" },
+        { "id": "real-forest", "name": "Ржевский лесопарк" },
+        { "id": "real-vokzal", "name": "Ладожский вокзал" },
+        { "id": "real-kalancha", "name": "Охтинская каланча" },
+        { "id": "real-buff", "name": "Театр «Буфф»" },
+        { "id": "real-park", "name": "Полюстровский парк" },
+        { "id": "real-rinok", "name": "«Охта Молл»" },
+        { "id": "real-dacha", "name": "Уткина дача" }
+      ]
+    },
+    {
+      "name": "Библиотеки",
+      "scenes": [
+        { "id": "real-rzevskaya", "name": "Библиотека «Ржевская»" },
+        { "id": "real-gogol", "name": "Библиотека Гоголя" },
+        { "id": "real-sovrem", "name": "«Современник»" },
+        { "id": "real-kub", "name": "Библиотека «КУБ»" },
+        { "id": "real-shkaf", "name": "Библиотека «ШКАФ»" },
+        { "id": "real-sfera", "name": "Библиотека «СФЕРА»" },
+        { "id": "real-nota", "name": "«НОТА»" },
+        { "id": "real-leslib", "name": "Библиотека «ЛЕС»" },
+        { "id": "real-ohtlib", "name": "Библиотека «Охтинская»" },
+        { "id": "real-malolib", "name": "Библиотека «Мало\u00adохтинская»" },
+        { "id": "real-porohlib", "name": "Библиотека «Пороховская»" },
+        { "id": "real-kit", "name": "Библиотека «КиТ»" },
+        { "id": "real-gorod", "name": "Библиотека «ГОРОД»" },
+        { "id": "real-child4", "name": "Детская библиотека № 4" }
+      ]
+    },
+    {
+      "name": "КрасноЦарство",
+      "scenes": [
+        { "id": "hall", "name": "Библиотека" },
+        { "id": "dragon", "name": "Горыныч" },
+        { "id": "harbor", "name": "Верфь" },
+        { "id": "stakan", "name": "Крепость-Стакан" },
+        { "id": "berega", "name": "Молочные берега" },
+        { "id": "most", "name": "Арочный мост" },
+        { "id": "dacha", "name": "Уткина Гавань" },
+        { "id": "airship", "name": "Станция дирижаблей" },
+        { "id": "alchemy", "name": "Слобода Алхимиков" },
+        { "id": "stars", "name": "Звёздная обсерватория" },
+        { "id": "whale", "name": "Причал бумажного кита" },
+        { "id": "wisdom", "name": "Древо Мудрости" }
+      ]
+    }
+  ]
+}

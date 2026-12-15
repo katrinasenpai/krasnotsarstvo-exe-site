@@ -34,8 +34,8 @@ function Garland() {
         <circle cy="45" r="17" fill="url(#winter-bulb)" />
       </g>)}
     </svg>
-    <img loading="lazy" src="/winter/ball-real-most-small.webp" alt="" width="215" height="260" />
-    <img loading="lazy" src="/winter/ball-hall-small.webp" alt="" width="215" height="260" />
+    <img loading="lazy" src="/winter/aquarelle/real-most-small.webp" alt="" width="160" height="193" />
+    <img loading="lazy" src="/winter/aquarelle/hall-small.webp" alt="" width="160" height="193" />
   </div>;
 }
 

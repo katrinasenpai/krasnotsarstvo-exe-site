@@ -24,6 +24,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "tree:demo": "vite --mode tree-demo --host 127.0.0.1 --port 5192 --strictPort",
+    "check:tree": "node scripts/check-winter-tree.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

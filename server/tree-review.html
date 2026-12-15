@@ -1,44 +1,83 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проверка шаров · КрасноЦарство</title>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Управление ёлкой · КрасноЦарство</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1728;color:#f8ebcd;font:17px/1.5 system-ui}main{width:min(94%,750px);margin:3rem auto}
-h1{font:2.3rem Georgia,serif;color:#ffdc98}article{padding:1.2rem;border:1px solid #796548;border-radius:12px;background:#15273c;margin:.8rem 0}
-article p{font:1.18rem/1.5 Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap}button{padding:.65rem 1rem;border:1px solid #ac956d;border-radius:6px;background:#1b3049;color:#ffdeac;font:inherit;cursor:pointer;margin:.2rem}
-button:first-of-type{background:#f2d294;color:#2d2319}small{color:#debf86}button:disabled{opacity:.6}button:focus-visible{outline:3px solid white}
+*{box-sizing:border-box}
+body{margin:0;background:#0a1425;color:#fff0d3;font:16px/1.5 system-ui}
+main{width:min(92%,780px);margin:2rem auto}
+h1{font:2.2rem Georgia,serif;color:#ffdc98;margin:.2rem 0}
+header{position:sticky;top:0;padding:1rem 0;background:#0a1425}
+form{display:flex;gap:.55rem}
+input,button{padding:.65rem .9rem;border:1px solid #7990a8;border-radius:8px;font:inherit;color:inherit;background:#15273c}
+input{flex:1;min-width:0}button{cursor:pointer;color:#ffdf9a;border-color:#ac956d}
+button:hover{background:#253d57}button:disabled{opacity:.6}
+:focus-visible{outline:2px solid #ffdc98;outline-offset:3px}
+#message{margin:.65rem 0 0;color:#bcd3ec}
+article{padding:1rem 1.25rem;border-radius:12px;background:#15273c;margin:.8rem 0}
+article p{font:1.16rem/1.45 Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap;margin:.8rem 0}
+article button{color:#ffc7b6;border-color:#b07868;background:#2c2230}
+small{color:#ffd991}
 </style>
-<main><h1>Проверка шаров</h1><p>Одобренный текст появится на общей ёлке. После отклонения автор сможет прислать новую редакцию.</p>
-<button type="button" id="refresh">Обновить очередь</button><p id="message" role="status"></p><section id="queue" aria-label="Заявки"></section></main>
+<main>
+<h1>Управление ёлкой</h1>
+<p>Послания появляются на ёлке сразу. Здесь можно найти и удалить любой опубликованный шар.</p>
+<header>
+<form id="filters">
+<input id="search" type="search" placeholder="Текст, подпись или номер" aria-label="Текст, подпись или номер" autocomplete="off">
+<button type="submit">Обновить</button>
+</form>
+<p id="message" role="status"></p>
+</header>
+<section id="balls" aria-label="Опубликованные шары"></section>
+</main>
 <script>
-const message=document.getElementById('message'), queue=document.getElementById('queue');
-let busy=false;
-async function load(decision) {
+const message=document.getElementById('message'), list=document.getElementById('balls'), search=document.getElementById('search');
+let busy=false, rows=[];
+const normalize=text=>text.toLowerCase().replaceAll('ё','е').trim();
+function render(note='') {
+  const match=normalize(search.value).replace(/^№\s*/, '');
+  const cards=document.createDocumentFragment();
+  for(let i=rows.length-1;i>=0;i--){
+    const {id,version,memory,signature}=rows[i];
+    if(match && !normalize(memory).includes(match) && !normalize(signature).includes(match) && String(i+1)!==match) continue;
+    const card=document.createElement('article'), number=document.createElement('small');
+    const text=document.createElement('p'), button=document.createElement('button');
+    number.textContent='Послание '+(i+1)+' из '+rows.length+' · '+(signature || 'Без подписи');
+    text.textContent=memory;
+    button.textContent='Удалить шар';
+    button.onclick=()=>{
+      if(!busy && confirm('Удалить с общей ёлки это послание?\n\n'+memory+'\n\nОтменить удаление нельзя.')) load({id,version});
+    };
+    card.append(number,text,button);
+    cards.append(card);
+  }
+  list.replaceChildren(cards);
+  message.textContent=note+(match?'Найдено '+list.childElementCount+' из '+rows.length:'Шаров на ёлке · '+rows.length);
+}
+async function load(item) {
   if(busy)return;
   busy=true;
-  document.querySelectorAll('button').forEach(b=>b.disabled=true);
-  try {
-    const response=await fetch('/queue',{method:decision?'POST':'GET',headers:{'X-Tree-Review':'1','Content-Type':'application/json'},body:JSON.stringify(decision)});
-    if(!response.ok)throw new Error(response.status===409?'Текст уже изменился. Обновите очередь, чтобы прочитать новую редакцию.':'Не удалось получить очередь. Попробуйте обновить её.');
-    const rows=await response.json();
-    queue.replaceChildren();
-    for(const {id,version,memory} of rows) {
-      const card=document.createElement('article'), number=document.createElement('small'), text=document.createElement('p');
-      number.textContent='Шар №'+id;
-      text.textContent=memory;
-      card.append(number,text);
-      for(const [label,status] of [['Одобрить','approved'],['Отклонить','rejected']]){
-        const button=document.createElement('button');
-        button.textContent=label;
-        button.onclick=()=>load({id,version,status});
-        card.append(button);
-      }
-      queue.append(card);
+  document.querySelectorAll('button,input').forEach(el=>el.disabled=true);
+  try{
+    const options={headers:{'X-Tree-Review':'1','Content-Type':'application/json'}};
+    const response=await fetch('/balls',{...options,method:item?'DELETE':'GET',body:JSON.stringify(item)});
+    if(response.status===409){
+      const updated=await fetch('/balls',options);
+      if(!updated.ok)throw new Error();
+      rows=await updated.json();
+      render('Шар уже изменился или снят. Список обновлён. ');
+      return;
     }
-    message.textContent=(decision?(decision.status==='approved'?'Шар одобрен. ':'Шар отклонён. '):'')+
-      (rows.length?'На проверке · '+rows.length:'Очередь пуста.');
-  } catch(e){message.textContent=e.message}
-  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+    if(!response.ok)throw new Error();
+    rows=await response.json();
+    render(item?'Шар удалён. ':'');
+  }catch{message.textContent='Не удалось получить ответ сервера. Обновите список.'}
+  finally{busy=false;document.querySelectorAll('button,input').forEach(el=>el.disabled=false)}
 }
-document.getElementById('refresh').onclick=()=>load();
+search.oninput=()=>render();
+document.getElementById('filters').onsubmit=e=>{e.preventDefault();load()};
 load();
-</script></html>
+</script>
+</html>
