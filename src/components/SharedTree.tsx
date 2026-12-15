@@ -4,6 +4,7 @@ import { OrnamentFields, type Ornament } from './OrnamentFields';
 import SharedPostcard from './SharedPostcard';
 import { levels, ornamentUrl, scenes, sceneNames, sceneWorld } from '../utils/treeBranches';
 import TreeStage from './TreeStage';
+import type { TreeInviteProps } from './MemoryTree';
 
 type Ball = Ornament & { id: number; version: number };
 type OwnBall = Ball & {status:'pending'|'approved'|'rejected'};
@@ -69,7 +70,9 @@ function TreeDialog({view,busy,close,children,closeLabel}: {
   </dialog>;
 }
 
-export default function SharedTree({ openingDay, active }: { openingDay: string; active: boolean }) {
+export default function SharedTree({ openingDay, active, invite, setInvite }: TreeInviteProps & {
+  openingDay: string; active: boolean;
+}) {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [selected, select] = useState<number>();
   const [zoom, setZoom] = useState(0);
@@ -88,6 +91,17 @@ export default function SharedTree({ openingDay, active }: { openingDay: string;
   const requestId = useRef(0);
   const tag = useRef('');
   const firstLoad = useRef(true);
+  const entry = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const label = snapshot?.own ? 'mine' : 'add';
+    if (invite === 'requested') {
+      if (error || snapshot?.closed) { setInvite(label); return; }
+      if (!snapshot || busy || !active) return;
+      // Use the same entry point as the button on the branches, including saved drafts.
+      if (!view) entry.current?.click();
+    }
+    if (invite !== label) setInvite(label);
+  }, [invite, setInvite, active, snapshot, busy, error, view]);
   const picked = snapshot?.balls.find(b => b.id === (selected ?? snapshot.own?.id));
   const current = picked ?? snapshot?.balls[0];
   const currentKey = current && `${current.id}:${current.version}`;
@@ -212,10 +226,10 @@ export default function SharedTree({ openingDay, active }: { openingDay: string;
     if (mine && window.confirm('Снять ваш шар и удалить послание с общей ёлки?')) void request('DELETE',mine);
   }
   const unpublished = mine && mine.status !== 'approved';
-  const actions = mine ? <button className="tree-action tree-add" disabled={busy}
+  const actions = mine ? <button ref={entry} className="tree-action tree-add" disabled={busy}
     onClick={() => unpublished ? compose() : show(balls.findIndex(b => b.id === mine.id))}>
     <Sparkles size={18} /> Мой шар
-  </button> : <button className="tree-action tree-add" disabled={busy} onClick={compose}>
+  </button> : <button ref={entry} className="tree-action tree-add" disabled={busy} onClick={compose}>
     <Plus size={19} /> Повесить свой шар
   </button>;
 

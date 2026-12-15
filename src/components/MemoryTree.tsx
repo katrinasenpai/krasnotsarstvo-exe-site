@@ -11,12 +11,16 @@ const openingDay = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'Europe/Moscow', day: 'numeric', month: 'long',
 }).format(opening);
 
-export default function MemoryTree() {
+export type TreeInvite = 'countdown' | 'add' | 'mine' | 'requested';
+export type TreeInviteProps = { invite: TreeInvite; setInvite: (next: TreeInvite) => void };
+
+export default function MemoryTree({invite, setInvite}: TreeInviteProps) {
   const [now,setNow] = useState<number>();
   const open = demo || (now !== undefined && now >= opening);
   const [stage, setStage] = useState<'idle' | 'active' | 'paused'>('idle');
   useEffect(() => {
     if (!open) return;
+    setInvite('add');
     const section = document.getElementById('tree');
     let near = !section || !('IntersectionObserver' in window);
     // Load once, then keep the selected ball and any unfinished message on scroll.
@@ -33,7 +37,7 @@ export default function MemoryTree() {
       observer?.disconnect();
       document.removeEventListener('visibilitychange', update);
     };
-  }, [open]);
+  }, [open, setInvite]);
   useEffect(() => {
     if (open) return;
     function tick() { setNow(Date.now()); }
@@ -53,11 +57,11 @@ export default function MemoryTree() {
   return <section className="memory-tree ym-hide-content" data-open={open} data-stage={stage} id="tree" aria-labelledby="tree-title">
     <h2 id="tree-title">Ёлка КрасноЦарства</h2>
     {demo && <p className="tree-demo">Локальное превью · Примеры посланий</p>}
-    {open ? stage !== 'idle' && <OptionalFeature fallback={<p className="tree-intro" role="alert">
+    {open ? stage !== 'idle' && <OptionalFeature onError={()=>setInvite('add')} fallback={<p className="tree-intro" role="alert">
       Ёлка не загрузилась. <button className="tree-link" onClick={()=>window.location.reload()}>Обновить страницу</button>
     </p>}>
       <Suspense fallback={<p className="tree-intro">Зажигаем огни…</p>}>
-        <SharedTree openingDay={openingDay} active={stage === 'active'} />
+        <SharedTree openingDay={openingDay} active={stage === 'active'} invite={invite} setInvite={setInvite} />
       </Suspense>
     </OptionalFeature>
       : <div className="tree-eve">

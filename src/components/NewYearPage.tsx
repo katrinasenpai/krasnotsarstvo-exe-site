@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import './NewYearPage.css';
 import { useNearViewport } from './DeferredContent';
 import { ResponsiveArtwork } from './ResponsiveArtwork';
-import MemoryTree from './MemoryTree';
+import MemoryTree, { type TreeInvite } from './MemoryTree';
 import WinterOracle from './WinterOracle';
 import WinterShelf from './WinterShelf';
 import FestivalNav, { registrationUrl } from './FestivalNav';
@@ -24,12 +24,13 @@ const program = [
 export default function NewYearPage() {
   const letter = useNearViewport();
   const [bookIndex, chooseBook] = useState(0);
+  const [invite, setInvite] = useState<TreeInvite>('countdown');
   useEffect(() => {
     const id = window.location.hash.slice(1);
     if (id === 'program' || id === 'duck' || id === 'letter') document.getElementById(id)?.scrollIntoView();
   }, []);
   return <main className="new-year">
-    <FestivalNav />
+    <FestivalNav invite={invite} setInvite={setInvite} />
     <header className="new-year__hall">
       <ResponsiveArtwork mobile="/winter/festival-hall-small.webp" desktop="/winter/festival-hall.webp"
         breakpoint={720} className="new-year__scene" {...{fetchpriority: "high"}}
@@ -64,7 +65,7 @@ export default function NewYearPage() {
       </div>
     </section>
     <FestivalDuck />
-    <MemoryTree />
+    <MemoryTree invite={invite} setInvite={setInvite} />
     <WinterOracle onBookSelect={chooseBook} />
     <WinterShelf index={bookIndex} choose={chooseBook} />
     <footer ref={letter.ref} data-near={letter.ready} id="letter" className="new-year__closing">
