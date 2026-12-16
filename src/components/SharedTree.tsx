@@ -234,9 +234,6 @@ export default function SharedTree({ openingDay, active, invite, setInvite }: Tr
   </button>;
 
   return <div className="tree-shared">
-    <p className="tree-intro">{ball ? zoom ? 'Листайте страницу вдоль веток. Стрелки поворачивают ёлку.'
-      : <>Потяните ёлку вбок<span className="fir-wheel-tip"> или приблизьте её колёсиком мыши</span>. Нажмите на шар, чтобы прочитать послание.</>
-      : 'Огни зажглись! Оставьте на ёлке первое послание.'}</p>
     {!view && alert}
     <TreeStage balls={balls} start={start} active={selected===undefined ? -1 : cycle(index-start)} zoom={zoom} busy={busy}
       onZoom={level => {setOffset(start); setZoom(level);}}
@@ -249,6 +246,11 @@ export default function SharedTree({ openingDay, active, invite, setInvite }: Tr
       {actions}
       <button className="tree-post" onClick={() => openCard(null)}><Mail size={18} /> Открытка</button>
     </TreeStage>
+    {ball && <p className="tree-controls-note"><small>
+      {zoom ? 'Листайте страницу вдоль веток. Стрелки поворачивают ёлку.'
+        : <>Потяните ёлку вбок<span className="fir-wheel-tip"> или приблизьте её колёсиком мыши</span>.</>}
+      {' '}Нажмите на шар, чтобы прочитать послание.
+    </small></p>}
     {view && <TreeDialog key={view} view={view} busy={busy} close={() => setView(view==='postcard' ? cardOrigin : null)}
       closeLabel={view==='postcard' && cardOrigin?'Закрыть открытку':'Вернуться к ёлке'}>
       {alert}

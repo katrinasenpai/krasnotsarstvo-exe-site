@@ -56,6 +56,12 @@ export default function MemoryTree({invite, setInvite}: TreeInviteProps) {
   ];
   return <section className="memory-tree ym-hide-content" data-open={open} data-stage={stage} id="tree" aria-labelledby="tree-title">
     <h2 id="tree-title">Ёлка КрасноЦарства</h2>
+    <p className="tree-invitation">
+      Давайте вместе нарядим ёлку КрасноЦарства и Красногвардейского района!
+      На шарах — места из игры и знакомые уголки района, от Станции дирижаблей до Большеохтинского моста.
+      У каждой из 14 библиотек района тоже есть свой шар.
+      Выберите любой, напишите на нём новогоднее пожелание или тёплое воспоминание и повесьте на ветку.
+    </p>
     {demo && <p className="tree-demo">Локальное превью · Примеры посланий</p>}
     {open ? stage !== 'idle' && <OptionalFeature onError={()=>setInvite('add')} fallback={<p className="tree-intro" role="alert">
       Ёлка не загрузилась. <button className="tree-link" onClick={()=>window.location.reload()}>Обновить страницу</button>
@@ -66,8 +72,6 @@ export default function MemoryTree({invite, setInvite}: TreeInviteProps) {
     </OptionalFeature>
       : <div className="tree-eve">
         <div className="tree-eve-text">
-          <h3>Зажжём ёлку вместе</h3>
-          <p>Когда на ветках зажгутся огни, выберите шар и оставьте на нём новогоднее пожелание или тёплое воспоминание. Его сразу смогут прочитать все гости.</p>
           <p className="tree-opening">Ёлка зажжётся <time dateTime={event.opensAt}>{openingDay} в 00:00</time> по Москве.</p>
           <div className="tree-clock" role="timer" aria-label="До открытия ёлки" aria-live="off">
             {units.map(([value,label]) => <span key={label}><b>{now === undefined ? '··' : String(value).padStart(2,'0')}</b><small>{label}</small></span>)}

@@ -97,13 +97,19 @@
 .tree-panel [role=alert] { padding-top: 1rem; color: #ffc9ac; }
 .tree-worlds.tree-modes { max-width: 460px; margin: 1.6rem auto 1rem; }
 .tree-intro { text-align: center; text-wrap: balance; color: #d4e4f2; }
+.tree-invitation {
+  max-width: 68ch; margin: .8rem auto 1rem; padding-inline: 1rem;
+  text-align: center; text-wrap: pretty; color: #e4edf7;
+  font-size: clamp(1.05rem,1.3vw,1.35rem); line-height: 1.5;
+}
+.tree-controls-note { margin: 0 auto; padding: 0 1rem .75rem; color: #c9d9ea; text-wrap: balance; }
+.tree-controls-note small { font-size: .9rem; line-height: 1.45; }
 .new-year__notice { max-width: 48rem; margin: 1.5rem auto clamp(3rem,7vw,7rem); padding: 0 1.2rem; text-align:center; text-wrap:balance; color:#dce4ec; }
 .tree-eve { margin: 1.7rem auto 0; padding:clamp(1rem,3vw,2.6rem); display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,.9fr); grid-template-areas:"copy scene" "note scene";
   gap:1.2rem clamp(1.4rem,4vw,4rem); border-block:1px solid #ac8c5266;
   background:radial-gradient(ellipse at 84% 50%,#213646 0,transparent 58%),linear-gradient(100deg,#0b1829,#122336); }
 .tree-eve-text { grid-area:copy; align-self:end; }
-.tree-eve h3 { color:#ffe1a2; font-size:clamp(1.7rem,3vw,3rem); line-height:1.1; }
 .tree-eve p { margin-top:1rem; color:#e3e7e9; max-width:42ch; }
 .tree-eve .tree-opening { margin-top:1.6rem; font-weight:600; color:#ffe5b4; }
 .tree-window { grid-area:scene; position:relative; width:min(100%,410px); margin:auto;
