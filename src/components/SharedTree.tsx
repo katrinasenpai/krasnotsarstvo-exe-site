@@ -179,7 +179,7 @@ export default function SharedTree({ openingDay, active, invite, setInvite }: Tr
         window.scrollY > (document.getElementById('tree')?.offsetTop ?? 0)) shelf.scrollIntoView();
   }, [snapshot,error]);
 
-  const alert = error && <div className="tree-intro" role="alert">{error}{' '}
+  const alert = error && <div className="tree-error-note" role="alert">{error}{' '}
     <button className="tree-link" onClick={() => setError('')}>Обновить ёлку</button></div>;
   if (!snapshot) return alert || <p className="tree-intro" role="status">Зажигаем огни на общей ёлке…</p>;
   if (snapshot.closed) return <p className="tree-intro">Ёлка зажжётся {openingDay} в 00:00 по Москве.</p>;
@@ -234,7 +234,6 @@ export default function SharedTree({ openingDay, active, invite, setInvite }: Tr
   </button>;
 
   return <div className="tree-shared">
-    {!view && alert}
     <TreeStage balls={balls} start={start} active={selected===undefined ? -1 : cycle(index-start)} zoom={zoom} busy={busy}
       onZoom={level => {setOffset(start); setZoom(level);}}
       onRead={slot => show(start+slot)}
@@ -251,9 +250,9 @@ export default function SharedTree({ openingDay, active, invite, setInvite }: Tr
         : <>Потяните ёлку вбок<span className="fir-wheel-tip"> или приблизьте её колёсиком мыши</span>.</>}
       {' '}Нажмите на шар, чтобы прочитать послание.
     </small></p>}
+    {!view && alert}
     {view && <TreeDialog key={view} view={view} busy={busy} close={() => setView(view==='postcard' ? cardOrigin : null)}
       closeLabel={view==='postcard' && cardOrigin?'Закрыть открытку':'Вернуться к ёлке'}>
-      {alert}
       {view === 'editing' && draft && <>
         {unpublished && <p className="tree-help">Этот текст ещё не опубликован. Можно изменить его и повесить шар.</p>}
         <fieldset disabled={busy} className="tree-editor">
@@ -308,6 +307,7 @@ export default function SharedTree({ openingDay, active, invite, setInvite }: Tr
           </div> : <button className="tree-link tree-other" onClick={()=>mine && !unpublished ?
             show(balls.findIndex(b=>b.id===mine.id)):compose()}>{mine?'Мой шар':'Повесить свой шар'}</button>}
       </>}
+      {alert}
     </TreeDialog>}
   </div>;
 }
