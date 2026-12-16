@@ -4,7 +4,7 @@ import type { TreeInviteProps } from './MemoryTree';
 
 export const registrationUrl = 'https://biblioteka-rzhevskaya.timepad.ru/event/4355140/';
 const stops = [
-  ['program', 'Программа'], ['duck', 'Найди утку'], ['tree', 'Ёлку КрасноЦарства'],
+  ['program', 'Программа'], ['duck', 'Найди утку'], ['tree', 'Ёлка КрасноЦарства'],
   ['prediction', 'Книжный оракул'], ['books', 'Книжная полка'],
 ] as const;
 
