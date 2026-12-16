@@ -17,7 +17,7 @@ export default function WinterShelf({ index, choose }: { index: number; choose: 
 
   return <section id="books" tabIndex={-1} className="winter-shelf" aria-labelledby="books-title">
     <h2 id="books-title">Зимняя книжная полка</h2>
-    <p className="shelf-lead">Коснитесь корешка, чтобы узнать о книге. Ссылка на SPbLib откроет каталог в новой вкладке.</p>
+    <p className="shelf-lead">Коснитесь корешка, чтобы узнать о книге. Эти книги ждут вас в библиотеках Красногвардейского района.</p>
     <div className="shelf-layout">
       <div className="shelf-browser">
         <div className="shelf-case">
