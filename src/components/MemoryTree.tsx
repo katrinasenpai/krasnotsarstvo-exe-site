@@ -57,10 +57,9 @@ export default function MemoryTree({invite, setInvite}: TreeInviteProps) {
   return <section className="memory-tree ym-hide-content" data-open={open} data-stage={stage} id="tree" aria-labelledby="tree-title">
     <h2 id="tree-title">Ёлка КрасноЦарства</h2>
     <p className="tree-invitation">
-      Давайте вместе нарядим ёлку КрасноЦарства и Красногвардейского района!
-      На шарах изображены локации из игры и знакомые уголки района.
-      У каждой из 14 библиотек района тоже есть свой шар.
-      Выберите любой, напишите на нём новогоднее пожелание или тёплое воспоминание и повесьте на ветку.
+      Давайте вместе нарядим ёлку КрасноЦарства и Красногвардейского района!<br />
+      На шарах изображены локации из игры и знакомые уголки района и, конечно же, 14 библиотек.<br />
+      Выберите любой, напишите новогоднее пожелание или тёплое воспоминание и повесьте на ветку.
     </p>
     {demo && <p className="tree-demo">Локальное превью · Примеры посланий</p>}
     {open ? stage !== 'idle' && <OptionalFeature onError={()=>setInvite('add')} fallback={<p className="tree-intro" role="alert">
